@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { useParams, Link, useLocation } from 'react-router-dom';
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
 import { doc, getDoc, updateDoc, onSnapshot } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { useAuth } from '../context/AuthContext';
@@ -25,7 +25,9 @@ const MoreVertical = ({ size = 18 }) => (
 export default function CollectionViewerPage() {
   const { collectionId } = useParams();
   const { user } = useAuth();
+  const { setCenterContent } = useHeader();
   const location = useLocation();
+  const navigate = useNavigate();
   const toast = useToast();
   const [collection, setCollection] = useState(null);
   const [share, setShare] = useState(null);
@@ -241,7 +243,7 @@ export default function CollectionViewerPage() {
       {/* Note Switcher (Top navigation is already in the header) */}
 
       {/* Content Area */}
-      {activeNote && (
+      {activeNote ? (
         <div className="col-viewer__content animate-fade-in-up" key={activeNote.id}>
 
           {/* Action Bar for Collection & Individual Note */}
@@ -434,11 +436,24 @@ export default function CollectionViewerPage() {
             </div>
 
             <div style={{ display: viewMode === 'preview' || !canEdit ? 'block' : 'none' }}>
-              <div className="card markdown-card animate-fade-in">
-                <MarkdownPreview content={activeNote.content} ref={contentRef} />
-              </div>
+              <MarkdownPreview content={activeNote.content} ref={contentRef} />
             </div>
           </div>
+        </div>
+      ) : (
+        <div className="col-viewer__error animate-fade-in-up" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+          <div className="col-viewer__error-icon" style={{ marginBottom: '16px' }}>
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <line x1="10" y1="9" x2="8" y2="9" />
+            </svg>
+          </div>
+          <h2 className="col-viewer__error-title">No Notes Available</h2>
+          <p className="col-viewer__error-text" style={{ marginBottom: 16 }}>The notes in this collection could not be loaded or were deleted.</p>
+          <button onClick={() => navigate('/')} className="btn btn-outline btn-sm">Go to Dashboard</button>
         </div>
       )}
 

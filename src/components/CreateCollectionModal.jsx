@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { validateName } from '../utils/validation';
+import { validateTitle } from '../utils/validation';
 import { WarningIcon } from './Icons';
 import './CreateCollectionModal.css';
 
@@ -42,7 +42,7 @@ export default function CreateCollectionModal({ isOpen, onClose, onSubmit, notes
 
   // ── Validation Runners ──
   const runNameValidation = (val) => {
-    const error = validateName(val, 'Collection Name');
+    const error = validateTitle(val, 'Collection Name', 65);
     setErrors(prev => ({ ...prev, name: error }));
     return error;
   };

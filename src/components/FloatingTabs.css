@@ -3,7 +3,7 @@
    =================================== */
 
 .floating-tabs {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 2px;
   padding: 4px;
@@ -14,6 +14,17 @@
   box-shadow: var(--shadow-md);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  
+  /* Scrolling properties */
+  max-width: calc(100vw - 240px); /* Leave room for logo and right menu */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.floating-tabs::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
 }
 
 .floating-tabs--full {
@@ -81,10 +92,17 @@
 @media (min-width: 768px) {
   .floating-tabs {
     box-shadow: var(--shadow-float);
+    max-width: 500px;
   }
 
   .floating-tabs__tab {
     padding: 10px 24px;
     font-size: 0.88rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .floating-tabs {
+    max-width: 600px;
   }
 }

@@ -10,13 +10,13 @@ export default function FloatingTabs({ tabs, activeTab, onTabChange, fullWidth =
   useLayoutEffect(() => {
     const activeEl = tabRefs.current[activeTab];
     if (activeEl && containerRef.current) {
-      const containerRect = containerRef.current.getBoundingClientRect();
-      const tabRect = activeEl.getBoundingClientRect();
-
       setIndicatorStyle({
-        left: tabRect.left - containerRect.left,
-        width: tabRect.width,
+        left: activeEl.offsetLeft,
+        width: activeEl.offsetWidth,
       });
+      
+      // Ensure the active tab is visible within the scrollable container
+      activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     }
   }, [activeTab, tabs]);
 

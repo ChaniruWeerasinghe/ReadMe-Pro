@@ -51,8 +51,9 @@ export const validateContent = (content, minLen = 3, maxLen = 50000) => {
 
 // ── Title/Collection Name Validation ──
 export const validateTitle = (title, fieldName = 'Title', maxLen = 100) => {
-  const nameError = validateName(title, fieldName);
-  if (nameError) return nameError;
+  if (!title || !title.trim()) return `${fieldName} is required`;
+  if (title.trim().length < 2) return `${fieldName} must be at least 2 characters`;
+  if (/[<>{}]/.test(title)) return `${fieldName} contains invalid characters`;
   if (title.length > maxLen) return `${fieldName} exceeds limit of ${maxLen} characters`;
   return '';
 };
