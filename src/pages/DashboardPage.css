@@ -344,6 +344,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex-shrink: 0; /* Prevent shrinking when too many notes */
 }
 
 .collection-card__note-item svg {
