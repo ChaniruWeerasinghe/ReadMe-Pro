@@ -160,39 +160,38 @@ export default function ViewerPage() {
           </>
         )}
         <ChevronRight />
-        <div className="breadcrumb-item breadcrumb-title-wrapper">
+        <div 
+          className="breadcrumb-item breadcrumb-title-wrapper"
+          onMouseEnter={() => setShowMeta(true)}
+          onMouseLeave={() => setShowMeta(false)}
+        >
           <button
             className={`breadcrumb-title ${showMeta ? 'breadcrumb-title--active' : ''}`}
-            onClick={(e) => { e.stopPropagation(); setShowMeta(!showMeta); }}
             title="View document details"
           >
             {note.title}
           </button>
 
           {showMeta && (
-            <>
-              {/* Overlay to handle backdrop clicks */}
-              <div className="popover-overlay" onClick={() => setShowMeta(false)} />
-              <div className="breadcrumb-popover animate-fade-in-up">
-                <div className="popover-meta">
-                  <div className="popover-meta__header">Document Details</div>
-                  <div className="popover-meta__item">
-                    <span className="label">Publisher</span>
-                    <span className="value">{note.ownerName || 'Guest User'}</span>
-                  </div>
-                  <div className="popover-meta__item">
-                    <span className="label">Created At</span>
-                    <span className="value">
-                      {note.createdAt?.toDate ? note.createdAt.toDate().toLocaleDateString() : 'Recent'}
-                    </span>
-                  </div>
-                  <div className="popover-meta__item">
-                    <span className="label">Status</span>
-                    <span className="value tag tag--success">Public Link</span>
-                  </div>
+            <div className="breadcrumb-popover animate-fade-in-up">
+              <div className="popover-meta">
+                <div className="popover-meta__header">Document Details</div>
+                <div className="popover-meta__item">
+                  <span className="label">Publisher</span>
+                  <span className="value">{note.ownerName || 'Guest User'}</span>
+                </div>
+                <div className="popover-meta__item">
+                  <span className="label">Created At</span>
+                  <span className="value">
+                    {note.createdAt?.toDate ? note.createdAt.toDate().toLocaleDateString() : 'Recent'}
+                  </span>
+                </div>
+                <div className="popover-meta__item">
+                  <span className="label">Status</span>
+                  <span className="value tag tag--success">Public Link</span>
                 </div>
               </div>
-            </>
+            </div>
           )}
         </div>
       </nav>

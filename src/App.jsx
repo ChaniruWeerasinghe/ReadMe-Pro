@@ -9,6 +9,7 @@ import ThemeToggle from './components/ThemeToggle';
 import { LogoIcon } from './components/Icons';
 import ProfileMenu from './components/ProfileMenu';
 import Footer from './components/Footer';
+import LegalPage from './pages/LegalPage';
 import { useState, useEffect } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from './config/firebase';
@@ -207,6 +208,24 @@ function App() {
             <Route 
               path="/s/:shareId" 
               element={<ShareRedirect />} 
+            />
+            <Route 
+              path="/privacy" 
+              element={
+                <>
+                  <AppHeader />
+                  <LegalPage type="privacy" />
+                </>
+              } 
+            />
+            <Route 
+              path="/terms" 
+              element={
+                <>
+                  <AppHeader />
+                  <LegalPage type="terms" />
+                </>
+              } 
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

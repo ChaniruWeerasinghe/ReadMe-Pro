@@ -26,6 +26,14 @@ export default function Footer() {
               <Link to="/" className="footer__nav-link">Dashboard</Link>
               <Link to="/login" className="footer__nav-link">Sign In</Link>
             </div>
+            
+            <div className="footer__nav-group">
+              <h4 className="footer__nav-title">Build Stack</h4>
+              <span className="footer__nav-link">React + Vite</span>
+              <span className="footer__nav-link">Firebase (Auth & Firestore)</span>
+              <span className="footer__nav-link">Vanilla CSS</span>
+            </div>
+
             <div className="footer__nav-group">
               <h4 className="footer__nav-title">Social</h4>
               <div className="footer__social-link footer__github-wrapper">
@@ -63,11 +71,11 @@ export default function Footer() {
             <p className="footer__copyright">
               &copy; {currentYear} ReadMe. Built with passion for the developer community.
             </p>
-            <p className="footer__designer">Designed by Chaniru Weerasinghe!</p>
+            <p className="footer__designer">Developed by Chaniru Weerasinghe</p>
           </div>
           <div className="footer__legal">
-            <span className="footer__legal-link">Privacy Policy</span>
-            <span className="footer__legal-link">Terms of Service</span>
+            <Link to="/privacy" className="footer__legal-link">Privacy Policy</Link>
+            <Link to="/terms" className="footer__legal-link">Terms of Service</Link>
           </div>
         </div>
       </div>
