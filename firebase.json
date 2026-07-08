@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "source": "functions"
+  },
   "hosting": {
     "public": "dist",
     "ignore": [
@@ -7,6 +10,18 @@
       "**/node_modules/**"
     ],
     "rewrites": [
+      {
+        "source": "/share/**",
+        "function": "dynamicMeta"
+      },
+      {
+        "source": "/collection/**",
+        "function": "dynamicMeta"
+      },
+      {
+        "source": "/s/**",
+        "function": "dynamicMeta"
+      },
       {
         "source": "**",
         "destination": "/index.html"
