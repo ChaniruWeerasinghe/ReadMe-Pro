@@ -75,3 +75,7 @@ This application is configured for deployment via Firebase Hosting.
 - **Validation**: Centralized strict validation for forms, enforcing robust email and phone number formatting without relying on default browser alerts.
 - **Components**: Built with reusable, highly modular React components. Custom UI elements are used strictly instead of default HTML elements.
 - **Error Handling**: Graceful error handling using customized toast notifications to provide immediate, clear feedback to the user.
+
+---
+Part of [C-Stacks](https://cstacks.app) — Free web tools & utilities.
+
