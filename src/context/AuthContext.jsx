@@ -14,6 +14,10 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [plan, setPlan] = useState(DEFAULT_TIER);
+  const [subscriptionInfo, setSubscriptionInfo] = useState({
+    cancelAtPeriodEnd: false,
+    currentPeriodEnd: null,
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -40,6 +44,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!user || user.isAnonymous) {
       setPlan(DEFAULT_TIER);
+      setSubscriptionInfo({ cancelAtPeriodEnd: false, currentPeriodEnd: null });
       return;
     }
 
@@ -48,14 +53,21 @@ export function AuthProvider({ children }) {
       userDocRef,
       (snapshot) => {
         if (snapshot.exists()) {
-          setPlan(snapshot.data()?.plan || DEFAULT_TIER);
+          const data = snapshot.data();
+          setPlan(data?.plan || DEFAULT_TIER);
+          setSubscriptionInfo({
+            cancelAtPeriodEnd: Boolean(data?.cancelAtPeriodEnd),
+            currentPeriodEnd: data?.currentPeriodEnd || null,
+          });
         } else {
           setPlan(DEFAULT_TIER);
+          setSubscriptionInfo({ cancelAtPeriodEnd: false, currentPeriodEnd: null });
         }
       },
       (err) => {
         console.error('Error listening to user plan:', err);
         setPlan(DEFAULT_TIER);
+        setSubscriptionInfo({ cancelAtPeriodEnd: false, currentPeriodEnd: null });
       }
     );
 
@@ -114,6 +126,7 @@ export function AuthProvider({ children }) {
     user,
     plan,
     tier: getTierConfig(plan),
+    subscriptionInfo,
     loading,
     error,
     loginWithGoogle,

@@ -30,8 +30,31 @@ const TIER_DESCRIPTIONS = {
   team: 'For power users and teams needing bulk exports and max capacity.',
 };
 
+const TIER_ORDER = { free: 0, pro: 1, team: 2 };
+
+const TIER_FEATURES = {
+  free: [
+    '25,000 characters per note',
+    'Up to 25 notes & 3 collections',
+    'Markdown & Text export',
+    'Public & private link sharing',
+  ],
+  pro: [
+    '250,000 characters per note',
+    'Unlimited notes & collections',
+    'PDF, Markdown & Text export',
+    'Everything in Free included',
+  ],
+  team: [
+    '500,000 characters per note',
+    'Unlimited notes & collections',
+    'Bulk collection ZIP export',
+    'Everything in Pro included',
+  ],
+};
+
 export default function PricingPage() {
-  const { user, plan, isGuest } = useAuth();
+  const { user, plan, subscriptionInfo, isGuest } = useAuth();
   const toast = useToast();
   const [loadingPlan, setLoadingPlan] = useState(null);
 
@@ -134,6 +157,15 @@ export default function PricingPage() {
             const isCurrent = plan === tier.id;
             const isPaid = tier.priceMonthly > 0;
             const isFeatured = tier.id === 'pro';
+            const isUpgrade = TIER_ORDER[tier.id] > TIER_ORDER[plan];
+            const renewalDate =
+              isCurrent && isPaid && subscriptionInfo?.currentPeriodEnd
+                ? new Date(subscriptionInfo.currentPeriodEnd).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })
+                : null;
 
             return (
               <section
@@ -160,39 +192,28 @@ export default function PricingPage() {
                     <span className="pricing-tier__amount">${tier.priceMonthly}</span>
                     <span className="pricing-tier__period">/month</span>
                   </div>
+                  {renewalDate && (
+                    <p className="pricing-tier__renewal">
+                      {subscriptionInfo.cancelAtPeriodEnd
+                        ? `Auto-renewal off · Ends ${renewalDate}`
+                        : `Renews ${renewalDate}`}
+                    </p>
+                  )}
                 </div>
 
                 <ul className="pricing-tier__features">
-                  <li>
-                    <CheckIcon />
-                    <span>{tier.maxContentLength.toLocaleString()} characters per note</span>
-                  </li>
-                  <li>
-                    <CheckIcon />
-                    <span>
-                      {tier.maxNotes === Infinity ? 'Unlimited notes' : `Up to ${tier.maxNotes} notes`}
-                    </span>
-                  </li>
-                  <li>
-                    <CheckIcon />
-                    <span>
-                      {tier.maxCollections === Infinity
-                        ? 'Unlimited collections'
-                        : `Up to ${tier.maxCollections} collections`}
-                    </span>
-                  </li>
-                  <li>
-                    <CheckIcon />
-                    <span>{tier.features.pdfExport ? 'PDF, Markdown & Text export' : 'Markdown & Text export'}</span>
-                  </li>
-                  <li>
-                    <CheckIcon />
-                    <span>{tier.features.bulkZipExport ? 'Bulk collection ZIP export' : 'Standard link sharing'}</span>
-                  </li>
+                  {TIER_FEATURES[tier.id].map((feature) => (
+                    <li key={feature}>
+                      <CheckIcon />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
                 </ul>
 
                 <button
-                  className={`btn ${isFeatured && !isCurrent ? 'btn-solid' : 'btn-ghost'} pricing-tier__cta`}
+                  className={`btn ${isUpgrade ? 'btn-solid' : 'btn-ghost'} pricing-tier__cta ${
+                    !isUpgrade && !isCurrent ? 'pricing-tier__cta--outline' : ''
+                  }`}
                   disabled={isCurrent || (plan === 'free' && !isPaid) || loadingPlan === tier.id}
                   onClick={() => handlePlanAction(tier.id)}
                 >
@@ -202,7 +223,9 @@ export default function PricingPage() {
                     ? 'Redirecting...'
                     : plan !== 'free'
                     ? isPaid
-                      ? `Switch to ${tier.name}`
+                      ? isUpgrade
+                        ? `Upgrade to ${tier.name}`
+                        : `Switch to ${tier.name}`
                       : 'Downgrade to Free'
                     : isPaid
                     ? `Upgrade to ${tier.name}`
