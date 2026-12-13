@@ -109,30 +109,41 @@ export default async function handler(req, res) {
       return res.status(200).json({ received: true, skipped: "No user_id in metadata" });
     }
 
-    const activeEvents = ["subscription.created", "subscription.updated", "subscription.active"];
+    const activeEvents = [
+      "subscription.created",
+      "subscription.updated",
+      "subscription.active",
+      "subscription.uncanceled",
+      "subscription.resumed",
+    ];
     const inactiveEvents = ["subscription.canceled", "subscription.revoked"];
     const endedStatuses = ["canceled", "revoked", "unpaid", "incomplete_expired"];
+    const incomingSubId = String(data.id || "");
 
-    if (activeEvents.includes(eventType)) {
-      const isActive = data.status === "active" || data.status === "trialing";
-      const isEnded = endedStatuses.includes(data.status);
-      await db.collection("users").doc(userId).set(
+    if (activeEvents.includes(eventType) || inactiveEvents.includes(eventType)) {
+      const userRef = db.collection("users").doc(userId);
+      const userSnap = await userRef.get();
+      const existingSubId = userSnap.exists ? userSnap.data()?.polarSubscriptionId : null;
+
+      const isActive =
+        activeEvents.includes(eventType) &&
+        (data.status === "active" || data.status === "trialing") &&
+        !endedStatuses.includes(data.status);
+      const isEnded =
+        eventType === "subscription.revoked" || endedStatuses.includes(data.status);
+
+      // Ignore delayed cancellation/revocation webhooks for an older subscription
+      if (isEnded && existingSubId && incomingSubId && existingSubId !== incomingSubId) {
+        return res.status(200).json({ received: true, skipped: "Older subscription ignored" });
+      }
+
+      await userRef.set(
         {
-          plan: isActive && !isEnded ? planId : "free",
-          subscriptionStatus: data.status || "active",
+          plan: isEnded ? "free" : (isActive ? planId : planId),
+          subscriptionStatus: data.status || (isEnded ? "canceled" : "active"),
+          cancelAtPeriodEnd: Boolean(data.cancel_at_period_end),
           polarCustomerId: String(data.customer_id || ""),
-          polarSubscriptionId: String(data.id || ""),
-          currentPeriodEnd: data.current_period_end || null,
-          updatedAt: FieldValue.serverTimestamp(),
-        },
-        { merge: true }
-      );
-    } else if (inactiveEvents.includes(eventType)) {
-      const isEnded = eventType === "subscription.revoked" || endedStatuses.includes(data.status);
-      await db.collection("users").doc(userId).set(
-        {
-          plan: isEnded ? "free" : planId,
-          subscriptionStatus: data.status || "canceled",
+          polarSubscriptionId: incomingSubId,
           currentPeriodEnd: data.current_period_end || null,
           updatedAt: FieldValue.serverTimestamp(),
         },
