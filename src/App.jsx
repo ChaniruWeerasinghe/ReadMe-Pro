@@ -97,6 +97,7 @@ function AppHeader() {
             <ProfileMenu 
               isOpen={isProfileOpen} 
               onClose={() => setIsProfileOpen(false)} 
+              onOpenPricing={() => setIsPricingOpen(true)}
             />
             <PricingModal
               isOpen={isPricingOpen}

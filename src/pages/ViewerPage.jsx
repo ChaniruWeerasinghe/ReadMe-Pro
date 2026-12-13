@@ -45,7 +45,7 @@ const ChevronRight = () => (
 
 export default function ViewerPage() {
   const { noteId } = useParams();
-  const { user } = useAuth();
+  const { user, tier } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
@@ -87,7 +87,7 @@ export default function ViewerPage() {
   const handleSave = async (newContent) => {
     if (!canEdit) return;
 
-    const validationError = validateContent(newContent);
+    const validationError = validateContent(newContent, 3, tier?.maxContentLength);
     if (validationError) {
       toast.error(validationError);
       return;
@@ -119,6 +119,10 @@ export default function ViewerPage() {
 
   const handleDownload = (format) => {
     if (!note) return;
+    if (format === 'pdf' && !tier?.features?.pdfExport) {
+      toast.error('PDF export is available on Pro and Team plans.');
+      return;
+    }
     downloadNote(note, format, contentRef.current);
     toast.success(`Downloading as ${format.toUpperCase()}...`);
   };

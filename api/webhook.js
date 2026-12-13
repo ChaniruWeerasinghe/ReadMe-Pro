@@ -31,7 +31,7 @@ async function getRawBody(req) {
   return Buffer.concat(chunks);
 }
 
-function verifyPolarSignature(rawBody, headers, secret) {
+function verifyPolarSignature(rawBody, headers, secret, toleranceSeconds = 300) {
   const webhookId = headers["webhook-id"];
   const webhookTimestamp = headers["webhook-timestamp"];
   const webhookSignature = headers["webhook-signature"];
@@ -40,16 +40,33 @@ function verifyPolarSignature(rawBody, headers, secret) {
     return false;
   }
 
+  const now = Math.floor(Date.now() / 1000);
+  const timestamp = Number.parseInt(webhookTimestamp, 10);
+  if (Number.isNaN(timestamp) || Math.abs(now - timestamp) > toleranceSeconds) {
+    return false;
+  }
+
+  const secretBytes = secret.startsWith("whsec_")
+    ? Buffer.from(secret.slice(6), "base64")
+    : Buffer.from(secret, "utf8");
+
   const signedContent = `${webhookId}.${webhookTimestamp}.${rawBody.toString("utf8")}`;
   const expectedSig = crypto
-    .createHmac("sha256", Buffer.from(secret, "utf8"))
+    .createHmac("sha256", secretBytes)
     .update(signedContent)
     .digest("base64");
 
+  const expectedBuffer = Buffer.from(expectedSig, "utf8");
   const signatures = String(webhookSignature).split(" ");
+
   return signatures.some((sig) => {
-    const [, hash] = sig.split(",");
-    return hash === expectedSig;
+    const [version, hash] = sig.split(",");
+    if (version !== "v1" || !hash) return false;
+    const providedBuffer = Buffer.from(hash, "utf8");
+    return (
+      providedBuffer.length === expectedBuffer.length &&
+      crypto.timingSafeEqual(providedBuffer, expectedBuffer)
+    );
   });
 }
 
@@ -76,7 +93,7 @@ export default async function handler(req, res) {
     const data = payload?.data || {};
     const metadata = data?.metadata || {};
     const userId = metadata.user_id;
-    const planId = metadata.plan_id || "pro";
+    const planId = metadata.plan_id === "team" ? "team" : "pro";
 
     if (!userId) {
       return res.status(200).json({ received: true, skipped: "No user_id in metadata" });

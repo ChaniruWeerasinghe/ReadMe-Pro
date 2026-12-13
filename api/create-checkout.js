@@ -4,10 +4,22 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { productId, userId, userEmail, planId } = req.body || {};
+    const { productId, userId, userEmail } = req.body || {};
 
     if (!productId || !userId || !userEmail) {
       return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    const proProductId = process.env.VITE_POLAR_PRO_PRODUCT_ID;
+    const teamProductId = process.env.VITE_POLAR_TEAM_PRODUCT_ID;
+
+    let verifiedPlanId = null;
+    if (proProductId && productId === proProductId) {
+      verifiedPlanId = "pro";
+    } else if (teamProductId && productId === teamProductId) {
+      verifiedPlanId = "team";
+    } else {
+      return res.status(400).json({ error: "Invalid product selected" });
     }
 
     const accessToken = process.env.POLAR_ACCESS_TOKEN;
@@ -31,7 +43,7 @@ export default async function handler(req, res) {
         success_url: successUrl,
         metadata: {
           user_id: userId,
-          plan_id: planId || "pro",
+          plan_id: verifiedPlanId,
         },
       }),
     });

@@ -2,32 +2,56 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Notes: anyone can read public notes, only owner can write
+
+    function getUserPlan() {
+      let userPath = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(userPath) && get(userPath).data.plan is string
+        ? get(userPath).data.plan
+        : 'free';
+    }
+
+    function maxContentLengthForPlan() {
+      let plan = getUserPlan();
+      return plan == 'team' ? 500000 : (plan == 'pro' ? 250000 : 25000);
+    }
+
+    // Users: owner can read their own subscription doc, only backend (Admin SDK) can write
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    // Notes: anyone can read public notes, only owner can create/delete, editor/owner can update within plan limits
     match /notes/{noteId} {
-      allow read: if resource.data.isPublic == true || request.auth.uid == resource.data.ownerId;
-      allow create: if request.auth != null 
+      allow read: if resource.data.isPublic == true || (request.auth != null && request.auth.uid == resource.data.ownerId);
+      allow create: if request.auth != null
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.title is string
-        && request.resource.data.content is string;
-      allow update, delete: if request.auth != null 
+        && request.resource.data.content is string
+        && request.resource.data.content.size() <= maxContentLengthForPlan();
+      allow update: if request.auth != null
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.content is string
+        && request.resource.data.content.size() <= maxContentLengthForPlan();
+      allow delete: if request.auth != null
         && resource.data.ownerId == request.auth.uid;
     }
-    
+
     // Collections: anyone can read, only owner can write
     match /collections/{collectionId} {
       allow read: if true;
-      allow create: if request.auth != null 
+      allow create: if request.auth != null
         && request.resource.data.ownerId == request.auth.uid;
-      allow update, delete: if request.auth != null 
+      allow update, delete: if request.auth != null
         && resource.data.ownerId == request.auth.uid;
     }
+
     // Shares: anyone can read (to resolve share links), only owner can write
     match /shares/{shareId} {
       allow read: if true;
-      allow create: if request.auth != null 
+      allow create: if request.auth != null
         && request.resource.data.ownerId == request.auth.uid;
-      allow update, delete: if request.auth != null 
+      allow update, delete: if request.auth != null
         && resource.data.ownerId == request.auth.uid;
     }
   }

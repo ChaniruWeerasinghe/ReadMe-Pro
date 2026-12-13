@@ -10,6 +10,7 @@ import MarkdownPreview from '../components/MarkdownPreview';
 import RawView from '../components/RawView';
 import CustomDropdown from '../components/CustomDropdown';
 import { downloadNote, downloadCollectionZip } from '../utils/downloadUtils';
+import { validateContent } from '../utils/validation';
 import { WarningIcon, PreviewIcon, CodeIcon } from '../components/Icons';
 import ShareModal from '../components/ShareModal';
 import './CollectionViewerPage.css';
@@ -24,7 +25,7 @@ const MoreVertical = ({ size = 18 }) => (
 
 export default function CollectionViewerPage() {
   const { collectionId } = useParams();
-  const { user } = useAuth();
+  const { user, tier } = useAuth();
   const { setCenterContent } = useHeader();
   const location = useLocation();
   const navigate = useNavigate();
@@ -64,6 +65,12 @@ export default function CollectionViewerPage() {
   const handleSaveNote = async (newContent) => {
     if (!canEdit || !activeNote) return;
 
+    const validationError = validateContent(newContent, 3, tier?.maxContentLength);
+    if (validationError) {
+      toast.error(validationError);
+      return false;
+    }
+
     setIsSaving(true);
     try {
       await updateDoc(doc(db, 'notes', activeNote.id), {
@@ -96,12 +103,20 @@ export default function CollectionViewerPage() {
   const handleDownloadNote = (format) => {
     const activeNote = notes[activeNoteIndex];
     if (!activeNote) return;
+    if (format === 'pdf' && !tier?.features?.pdfExport) {
+      toast.error('PDF export is available on Pro and Team plans.');
+      return;
+    }
     downloadNote(activeNote, format, contentRef.current);
     toast.success(`Downloading ${activeNote.title} as ${format.toUpperCase()}...`);
   };
 
   const handleDownloadCollection = async () => {
     if (!collection || notes.length === 0) return;
+    if (!tier?.features?.bulkZipExport) {
+      toast.error('Bulk ZIP export is available on the Team plan.');
+      return;
+    }
     try {
       await downloadCollectionZip(collection.name, notes);
       toast.success('Collection ZIP generated!');

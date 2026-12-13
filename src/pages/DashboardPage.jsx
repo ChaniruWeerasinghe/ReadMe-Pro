@@ -93,7 +93,7 @@ function LandingView({ onStart }) {
 }
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, tier } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
   const { setCenterContent } = useHeader();
@@ -220,6 +220,11 @@ export default function DashboardPage() {
       return;
     }
 
+    if (tier?.maxNotes !== Infinity && notes.length >= tier.maxNotes) {
+      toast.error(`Note limit reached (${tier.maxNotes}). Upgrade your plan for unlimited notes.`);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const docRef = await addDoc(fbCollection(db, 'notes'), {
@@ -247,6 +252,11 @@ export default function DashboardPage() {
   const handleCreateCollection = async (data) => {
     if (!user) {
       navigate('/login');
+      return;
+    }
+
+    if (tier?.maxCollections !== Infinity && collections.length >= tier.maxCollections) {
+      toast.error(`Collection limit reached (${tier.maxCollections}). Upgrade your plan for unlimited collections.`);
       return;
     }
 
