@@ -41,11 +41,31 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;");
 }
 
+function formatSnippet(text, fallback = DEFAULT_DESC) {
+  if (!text) return fallback;
+  const cleaned = String(text)
+    .replace(/<[^>]*>?/gm, "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_~>#]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return fallback;
+  return cleaned.length > 160 ? `${cleaned.slice(0, 157)}...` : cleaned;
+}
+
+function replaceMetaTag(html, attr, key, value) {
+  const regex = new RegExp(`<meta\\s+${attr}="${key}"\\s+content="[^"]*"\\s*\\/?>`, "i");
+  const tag = `<meta ${attr}="${key}" content="${value}" />`;
+  return regex.test(html) ? html.replace(regex, tag) : html.replace("</head>", `${tag}</head>`);
+}
+
 async function renderHtmlWithMetaTags(req, res, title, description) {
   try {
     const protocol = req.headers["x-forwarded-proto"] || "https";
     const host = req.headers.host;
     const siteUrl = `${protocol}://${host}`;
+    const urlPath = (req.url || "").split("?")[0];
 
     const response = await fetch(`${siteUrl}/index.html`);
     if (!response.ok) {
@@ -55,32 +75,18 @@ async function renderHtmlWithMetaTags(req, res, title, description) {
     let html = await response.text();
     const safeTitle = escapeHtml(title);
     const safeDesc = escapeHtml(description);
+    const safeUrl = escapeHtml(`${siteUrl}${urlPath}`);
+    const safeImage = escapeHtml(`${siteUrl}/SocialPreview.png`);
 
     html = html.replace(/<title>.*<\/title>/, `<title>${safeTitle}</title>`);
-
-    if (html.includes('property="og:title"')) {
-      html = html.replace(
-        /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
-        `<meta property="og:title" content="${safeTitle}" />`
-      );
-    } else {
-      html = html.replace(
-        "</head>",
-        `<meta property="og:title" content="${safeTitle}" /></head>`
-      );
-    }
-
-    if (html.includes('property="og:description"')) {
-      html = html.replace(
-        /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/,
-        `<meta property="og:description" content="${safeDesc}" />`
-      );
-    } else {
-      html = html.replace(
-        "</head>",
-        `<meta property="og:description" content="${safeDesc}" /></head>`
-      );
-    }
+    html = replaceMetaTag(html, "property", "og:title", safeTitle);
+    html = replaceMetaTag(html, "property", "og:description", safeDesc);
+    html = replaceMetaTag(html, "property", "og:url", safeUrl);
+    html = replaceMetaTag(html, "property", "og:image", safeImage);
+    html = replaceMetaTag(html, "name", "twitter:title", safeTitle);
+    html = replaceMetaTag(html, "name", "twitter:description", safeDesc);
+    html = replaceMetaTag(html, "name", "twitter:url", safeUrl);
+    html = replaceMetaTag(html, "name", "twitter:image", safeImage);
 
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     return res.status(200).send(html);
@@ -100,15 +106,19 @@ export default async function handler(req, res) {
     if (route === "share" && id) {
       const note = await getDocData("notes", id);
       if (note) {
-        let cleanDesc = note.content
-          ? note.content.replace(/<[^>]*>?/gm, "").substring(0, 160)
-          : DEFAULT_DESC;
-        if (cleanDesc.length >= 160) cleanDesc += "...";
+        if (note.isPublic === false) {
+          return await renderHtmlWithMetaTags(
+            req,
+            res,
+            "Private Note - ReadMe",
+            DEFAULT_DESC
+          );
+        }
         return await renderHtmlWithMetaTags(
           req,
           res,
           `${note.title} - ReadMe`,
-          cleanDesc
+          formatSnippet(note.content)
         );
       }
       return await renderHtmlWithMetaTags(
