@@ -57,6 +57,7 @@ export default function PricingPage() {
   const { user, plan, subscriptionInfo, isGuest } = useAuth();
   const toast = useToast();
   const [loadingPlan, setLoadingPlan] = useState(null);
+  const [confirmSwitchTier, setConfirmSwitchTier] = useState(null);
 
   const openCustomerPortal = async (loadingKey = 'portal') => {
     if (!user || isGuest || !auth.currentUser) return;
@@ -82,15 +83,43 @@ export default function PricingPage() {
     }
   };
 
+  const performPlanSwitch = async (tierId) => {
+    setConfirmSwitchTier(null);
+    setLoadingPlan(tierId);
+    try {
+      const idToken = await auth.currentUser.getIdToken();
+      const response = await fetch('/api/switch-plan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({ planId: tierId }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not switch plan.');
+      }
+      toast.success(`Switched to ${tierId.toUpperCase()}! Syncing...`);
+    } catch (err) {
+      toast.error(err.message || 'Plan switch failed. Please try again.');
+    } finally {
+      setLoadingPlan(null);
+    }
+  };
+
   const handlePlanAction = async (tierId) => {
     if (!user || isGuest || !auth.currentUser) {
       toast.error('Please sign in with Google first to manage your plan.');
       return;
     }
 
-    // Existing subscribers switch/downgrade/cancel via Polar Customer Portal to avoid double billing
     if (plan !== 'free') {
-      await openCustomerPortal(tierId);
+      if (tierId === 'free') {
+        await openCustomerPortal(tierId);
+        return;
+      }
+      setConfirmSwitchTier(tierId);
       return;
     }
 
@@ -238,6 +267,82 @@ export default function PricingPage() {
           })}
         </div>
       </div>
+
+      {confirmSwitchTier && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1200,
+            background: 'rgba(0, 0, 0, 0.72)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+          }}
+          onClick={() => setConfirmSwitchTier(null)}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '420px',
+              background: 'var(--bg-elevated, var(--bg-primary, #111111))',
+              color: 'var(--text-primary, #f4f4f5)',
+              border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
+              borderRadius: '16px',
+              padding: '1.5rem',
+              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.35)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 style={{ margin: '0 0 0.5rem', fontSize: '1.2rem', fontWeight: 700 }}>
+              {confirmSwitchTier === 'team' ? 'Upgrade to Team?' : 'Switch to Pro?'}
+            </h3>
+            <p style={{ margin: '0 0 0.75rem', fontSize: '0.95rem' }}>
+              New plan price: <strong>{confirmSwitchTier === 'team' ? '$15/mo' : '$6/mo'}</strong>
+            </p>
+            <p style={{ margin: '0 0 1.25rem', fontSize: '0.875rem', lineHeight: 1.5, color: 'var(--text-secondary, #a1a1aa)' }}>
+              {confirmSwitchTier === 'team'
+                ? 'Polar will prorate and charge only the difference for the rest of this billing cycle.'
+                : 'Polar will credit your unused days toward your next billing cycle.'}
+              {' '}Any active repeating/forever discount on your subscription will apply automatically.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              <button
+                type="button"
+                onClick={() => setConfirmSwitchTier(null)}
+                style={{
+                  padding: '0.55rem 1rem',
+                  borderRadius: '10px',
+                  background: 'transparent',
+                  color: 'var(--text-primary, #f4f4f5)',
+                  border: '1px solid var(--border-color, rgba(255,255,255,0.18))',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => performPlanSwitch(confirmSwitchTier)}
+                style={{
+                  padding: '0.55rem 1rem',
+                  borderRadius: '10px',
+                  background: 'var(--accent-primary, #4f46e5)',
+                  color: '#ffffff',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                }}
+              >
+                Confirm Switch
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
