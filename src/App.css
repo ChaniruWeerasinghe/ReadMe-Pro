@@ -76,10 +76,10 @@
 }
 
 .app-logo__img {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
   object-fit: contain;
-  filter: brightness(0) invert(1); /* Forces logo to be solid white */
 }
 
 

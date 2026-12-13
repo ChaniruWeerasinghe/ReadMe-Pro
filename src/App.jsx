@@ -14,7 +14,6 @@ import LegalPage from './pages/LegalPage';
 import { useState, useEffect } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from './config/firebase';
-import brandLogo from './assets/brand-logo.png';
 import './App.css';
 
 
@@ -43,7 +42,7 @@ function AppHeader() {
           ) : (
             <Link to="/" className="app-logo">
               <div className="app-logo__icon-wrapper">
-                <img src={brandLogo} alt="ReadMe Logo" className="app-logo__img" />
+                <img src="/favicon.png" alt="ReadMe Logo" className="app-logo__img" />
               </div>
               <span className="app-logo__text">ReadMe</span>
             </Link>
@@ -54,7 +53,7 @@ function AppHeader() {
         <div className="mobile-only">
           <Link to="/" className="app-logo">
             <div className="app-logo__icon-wrapper">
-              <img src={brandLogo} alt="ReadMe Logo" className="app-logo__img" />
+              <img src="/favicon.png" alt="ReadMe Logo" className="app-logo__img" />
             </div>
             <span className="app-logo__text">ReadMe</span>
           </Link>
