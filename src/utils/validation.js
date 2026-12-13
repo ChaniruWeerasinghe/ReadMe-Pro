@@ -41,8 +41,10 @@ export const validatePhone = (phone) => {
   return 'Please enter a valid phone number';
 };
 
+import { TIERS } from '../config/tiers';
+
 // ── Content Validation ──
-export const validateContent = (content, minLen = 3, maxLen = 50000) => {
+export const validateContent = (content, minLen = 3, maxLen = TIERS.free.maxContentLength) => {
   if (!content || !content.trim()) return 'Content is required';
   if (content.trim().length < minLen) return `Content must be at least ${minLen} characters`;
   if (content.length > maxLen) return `Content exceeds character limit of ${maxLen.toLocaleString()}`;

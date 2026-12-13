@@ -5,12 +5,15 @@ import {
   signInAnonymously,
   signOut,
 } from 'firebase/auth';
-import { auth, googleProvider } from '../config/firebase';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { auth, googleProvider, db } from '../config/firebase';
+import { getTierConfig, DEFAULT_TIER } from '../config/tiers';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [plan, setPlan] = useState(DEFAULT_TIER);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -32,6 +35,32 @@ export function AuthProvider({ children }) {
 
     return () => unsubscribe();
   }, []);
+
+  // Listen to user's subscription plan in Firestore
+  useEffect(() => {
+    if (!user || user.isAnonymous) {
+      setPlan(DEFAULT_TIER);
+      return;
+    }
+
+    const userDocRef = doc(db, 'users', user.uid);
+    const unsubscribe = onSnapshot(
+      userDocRef,
+      (snapshot) => {
+        if (snapshot.exists()) {
+          setPlan(snapshot.data()?.plan || DEFAULT_TIER);
+        } else {
+          setPlan(DEFAULT_TIER);
+        }
+      },
+      (err) => {
+        console.error('Error listening to user plan:', err);
+        setPlan(DEFAULT_TIER);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user]);
 
   const loginWithGoogle = useCallback(async () => {
     setError(null);
@@ -83,6 +112,8 @@ export function AuthProvider({ children }) {
 
   const value = {
     user,
+    plan,
+    tier: getTierConfig(plan),
     loading,
     error,
     loginWithGoogle,

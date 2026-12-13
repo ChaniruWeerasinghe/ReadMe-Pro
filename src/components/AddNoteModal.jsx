@@ -1,13 +1,17 @@
 import { useState, useRef, useEffect } from 'react';
 import { validateTitle, validateContent } from '../utils/validation';
+import { useAuth } from '../context/AuthContext';
+import { TIERS } from '../config/tiers';
 import { WarningIcon } from './Icons';
 import './AddNoteModal.css';
 
 const MAX_TITLE_LENGTH = 100;
-const MAX_CONTENT_LENGTH = 50000;
+const MAX_CONTENT_LENGTH = TIERS.free.maxContentLength;
 const ALLOWED_EXTENSIONS = ['.md', '.txt', '.markdown'];
 
 export default function AddNoteModal({ isOpen, onClose, onSubmit, isSubmitting }) {
+  const { tier } = useAuth();
+  const MAX_CONTENT_LENGTH = tier?.maxContentLength || TIERS.free.maxContentLength;
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [errors, setErrors] = useState({});

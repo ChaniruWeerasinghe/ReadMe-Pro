@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/share/(.*)", "destination": "/api/dynamicMeta" },
+    { "source": "/collection/(.*)", "destination": "/api/dynamicMeta" },
+    { "source": "/s/(.*)", "destination": "/api/dynamicMeta" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
