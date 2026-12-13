@@ -1,18 +1,25 @@
-import { initializeApp, getApps, cert } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-
-if (!getApps().length) {
-  try {
-    initializeApp({
-      credential: cert({
-        projectId: process.env.FIREBASE_PROJECT_ID,
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
-      }),
-    });
-  } catch (err) {
-    console.error("Firebase Admin initialization error:", err);
+async function verifyFirebaseIdToken(idToken) {
+  const apiKey = process.env.VITE_FIREBASE_API_KEY;
+  if (!apiKey) {
+    throw new Error("Missing VITE_FIREBASE_API_KEY");
   }
+
+  const res = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken }),
+    }
+  );
+
+  if (!res.ok) {
+    return null;
+  }
+
+  const data = await res.json();
+  const user = data?.users?.[0];
+  return user ? { uid: user.localId, email: user.email } : null;
 }
 
 export default async function handler(req, res) {
@@ -27,7 +34,11 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: "Authentication required" });
     }
 
-    const decoded = await getAuth().verifyIdToken(idToken);
+    const decoded = await verifyFirebaseIdToken(idToken);
+    if (!decoded) {
+      return res.status(401).json({ error: "Invalid or expired session" });
+    }
+
     const userId = decoded.uid;
     const userEmail = decoded.email;
 
