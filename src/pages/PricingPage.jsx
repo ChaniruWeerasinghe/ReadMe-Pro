@@ -1,0 +1,174 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../components/Toast';
+import { TIERS } from '../config/tiers';
+import './PricingPage.css';
+
+const PRODUCT_IDS = {
+  pro: import.meta.env.VITE_POLAR_PRO_PRODUCT_ID || '',
+  team: import.meta.env.VITE_POLAR_TEAM_PRODUCT_ID || '',
+};
+
+const CheckIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const ArrowLeftIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="19" y1="12" x2="5" y2="12" />
+    <polyline points="12 19 5 12 12 5" />
+  </svg>
+);
+
+const TIER_DESCRIPTIONS = {
+  free: 'For personal notes and quick markdown sharing.',
+  pro: 'For writers and developers needing larger notes and PDF exports.',
+  team: 'For power users and teams needing bulk exports and max capacity.',
+};
+
+export default function PricingPage() {
+  const { user, plan, isGuest } = useAuth();
+  const toast = useToast();
+  const [loadingPlan, setLoadingPlan] = useState(null);
+
+  const handleUpgrade = async (tierId) => {
+    if (!user || isGuest) {
+      toast.error('Please sign in with Google first to upgrade your plan.');
+      return;
+    }
+
+    const productId = PRODUCT_IDS[tierId];
+    if (!productId) {
+      toast.error('Checkout is not configured yet. Please try again later.');
+      return;
+    }
+
+    setLoadingPlan(tierId);
+    try {
+      const response = await fetch('/api/create-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          productId,
+          userId: user.uid,
+          userEmail: user.email,
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.url) {
+        throw new Error(data.error || 'Could not start checkout.');
+      }
+
+      window.location.href = data.url;
+    } catch (err) {
+      toast.error(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      setLoadingPlan(null);
+    }
+  };
+
+  return (
+    <div className="pricing-page animate-fade-in">
+      <div className="pricing-page__container">
+        <div className="pricing-page__nav">
+          <Link to="/" className="btn btn-ghost btn-sm">
+            <ArrowLeftIcon />
+            <span>Back to Dashboard</span>
+          </Link>
+        </div>
+
+        <header className="pricing-page__header">
+          <span className="pricing-page__eyebrow">Plans &amp; Pricing</span>
+          <h1 className="pricing-page__title">Simple, transparent pricing.</h1>
+          <p className="pricing-page__subtitle">
+            Start free with 25,000 characters per note. Upgrade anytime for higher limits, PDF exports, and bulk downloads.
+          </p>
+        </header>
+
+        <div className="pricing-page__grid">
+          {Object.values(TIERS).map((tier) => {
+            const isCurrent = plan === tier.id;
+            const isPaid = tier.priceMonthly > 0;
+            const isFeatured = tier.id === 'pro';
+
+            return (
+              <section
+                key={tier.id}
+                className={`pricing-tier ${isFeatured ? 'pricing-tier--featured' : ''} ${
+                  isCurrent ? 'pricing-tier--current' : ''
+                }`}
+              >
+                <div className="pricing-tier__head">
+                  <div className="pricing-tier__title-row">
+                    <h2>{tier.name}</h2>
+                    {isFeatured && !isCurrent && (
+                      <span className="pricing-tier__badge">Popular</span>
+                    )}
+                    {isCurrent && (
+                      <span className="pricing-tier__badge pricing-tier__badge--active">
+                        Current
+                      </span>
+                    )}
+                  </div>
+                  <p className="pricing-tier__desc">{TIER_DESCRIPTIONS[tier.id]}</p>
+
+                  <div className="pricing-tier__price">
+                    <span className="pricing-tier__amount">${tier.priceMonthly}</span>
+                    <span className="pricing-tier__period">/month</span>
+                  </div>
+                </div>
+
+                <ul className="pricing-tier__features">
+                  <li>
+                    <CheckIcon />
+                    <span>{tier.maxContentLength.toLocaleString()} characters per note</span>
+                  </li>
+                  <li>
+                    <CheckIcon />
+                    <span>
+                      {tier.maxNotes === Infinity ? 'Unlimited notes' : `Up to ${tier.maxNotes} notes`}
+                    </span>
+                  </li>
+                  <li>
+                    <CheckIcon />
+                    <span>
+                      {tier.maxCollections === Infinity
+                        ? 'Unlimited collections'
+                        : `Up to ${tier.maxCollections} collections`}
+                    </span>
+                  </li>
+                  <li>
+                    <CheckIcon />
+                    <span>{tier.features.pdfExport ? 'PDF, Markdown & Text export' : 'Markdown & Text export'}</span>
+                  </li>
+                  <li>
+                    <CheckIcon />
+                    <span>{tier.features.bulkZipExport ? 'Bulk collection ZIP export' : 'Standard link sharing'}</span>
+                  </li>
+                </ul>
+
+                <button
+                  className={`btn ${isFeatured && !isCurrent ? 'btn-solid' : 'btn-ghost'} pricing-tier__cta`}
+                  disabled={isCurrent || !isPaid || loadingPlan === tier.id}
+                  onClick={() => handleUpgrade(tier.id)}
+                >
+                  {isCurrent
+                    ? 'Current Plan'
+                    : loadingPlan === tier.id
+                    ? 'Redirecting...'
+                    : isPaid
+                    ? `Upgrade to ${tier.name}`
+                    : 'Included Free'}
+                </button>
+              </section>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

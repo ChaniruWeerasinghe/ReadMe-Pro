@@ -1,9 +1,10 @@
 import { useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ThemeToggle from './ThemeToggle';
 import './ProfileMenu.css';
 
-export default function ProfileMenu({ isOpen, onClose, onOpenPricing }) {
+export default function ProfileMenu({ isOpen, onClose }) {
   const { user, logout, isGuest, plan } = useAuth();
   const menuRef = useRef(null);
 
@@ -43,9 +44,9 @@ export default function ProfileMenu({ isOpen, onClose, onOpenPricing }) {
       <div className="profile-menu__divider mobile-only"></div>
 
       <div className="profile-menu__section">
-        <button className="profile-menu__item" onClick={() => { onOpenPricing?.(); onClose(); }}>
+        <Link to="/pricing" className="profile-menu__item" onClick={onClose}>
           <span>{plan === 'free' ? 'Upgrade Plan' : `${plan.toUpperCase()} Plan`}</span>
-        </button>
+        </Link>
         <button className="profile-menu__item profile-menu__item--danger" onClick={() => { logout(); onClose(); }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />

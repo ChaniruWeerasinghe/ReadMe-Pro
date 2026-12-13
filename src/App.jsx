@@ -8,7 +8,7 @@ import CollectionViewerPage from './pages/CollectionViewerPage';
 import ThemeToggle from './components/ThemeToggle';
 import { LogoIcon } from './components/Icons';
 import ProfileMenu from './components/ProfileMenu';
-import PricingModal from './components/PricingModal';
+import PricingPage from './pages/PricingPage';
 import Footer from './components/Footer';
 import LegalPage from './pages/LegalPage';
 import { useState, useEffect } from 'react';
@@ -22,7 +22,6 @@ function AppHeader() {
   const { user, logout, isGuest, plan } = useAuth();
   const { centerContent, leftContent } = useHeader();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isPricingOpen, setIsPricingOpen] = useState(false);
 
   return (
     <header className="app-header">
@@ -83,12 +82,9 @@ function AppHeader() {
             </div>
 
             <div className="desktop-only">
-              <button
-                className="btn btn-solid btn-sm"
-                onClick={() => setIsPricingOpen(true)}
-              >
+              <Link to="/pricing" className="btn btn-solid btn-sm">
                 {plan === 'free' ? 'Upgrade' : `${plan.toUpperCase()} Plan`}
-              </button>
+              </Link>
               <button className="btn btn-ghost btn-sm" onClick={logout}>
                 {isGuest ? 'Exit' : 'Logout'}
               </button>
@@ -97,11 +93,6 @@ function AppHeader() {
             <ProfileMenu 
               isOpen={isProfileOpen} 
               onClose={() => setIsProfileOpen(false)} 
-              onOpenPricing={() => setIsPricingOpen(true)}
-            />
-            <PricingModal
-              isOpen={isPricingOpen}
-              onClose={() => setIsPricingOpen(false)}
             />
           </div>
         ) : (
@@ -221,6 +212,15 @@ function App() {
             <Route 
               path="/s/:shareId" 
               element={<ShareRedirect />} 
+            />
+            <Route 
+              path="/pricing" 
+              element={
+                <>
+                  <AppHeader />
+                  <PricingPage />
+                </>
+              } 
             />
             <Route 
               path="/privacy" 
