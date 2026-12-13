@@ -93,7 +93,16 @@ export default async function handler(req, res) {
     const data = payload?.data || {};
     const metadata = data?.metadata || {};
     const userId = metadata.user_id;
-    const planId = metadata.plan_id === "team" ? "team" : "pro";
+
+    // Resolve plan from product_id first so Customer Portal switches (Pro <-> Team) stay accurate
+    let planId = "pro";
+    if (data.product_id && data.product_id === process.env.VITE_POLAR_TEAM_PRODUCT_ID) {
+      planId = "team";
+    } else if (data.product_id && data.product_id === process.env.VITE_POLAR_PRO_PRODUCT_ID) {
+      planId = "pro";
+    } else if (metadata.plan_id === "team") {
+      planId = "team";
+    }
 
     if (!userId) {
       return res.status(200).json({ received: true, skipped: "No user_id in metadata" });
@@ -101,12 +110,14 @@ export default async function handler(req, res) {
 
     const activeEvents = ["subscription.created", "subscription.updated", "subscription.active"];
     const inactiveEvents = ["subscription.canceled", "subscription.revoked"];
+    const endedStatuses = ["revoked", "unpaid", "incomplete_expired"];
 
     if (activeEvents.includes(eventType)) {
       const isActive = data.status === "active" || data.status === "trialing";
+      const isEnded = endedStatuses.includes(data.status);
       await db.collection("users").doc(userId).set(
         {
-          plan: isActive ? planId : "free",
+          plan: isActive ? planId : (isEnded ? "free" : planId),
           subscriptionStatus: data.status || "active",
           polarCustomerId: String(data.customer_id || ""),
           polarSubscriptionId: String(data.id || ""),
@@ -116,9 +127,10 @@ export default async function handler(req, res) {
         { merge: true }
       );
     } else if (inactiveEvents.includes(eventType)) {
+      const isRevoked = eventType === "subscription.revoked" || endedStatuses.includes(data.status);
       await db.collection("users").doc(userId).set(
         {
-          plan: eventType === "subscription.revoked" ? "free" : planId,
+          plan: isRevoked ? "free" : planId,
           subscriptionStatus: data.status || "canceled",
           currentPeriodEnd: data.current_period_end || null,
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { auth } from '../config/firebase';
 import { useToast } from '../components/Toast';
 import { TIERS } from '../config/tiers';
 import './PricingPage.css';
@@ -34,9 +35,39 @@ export default function PricingPage() {
   const toast = useToast();
   const [loadingPlan, setLoadingPlan] = useState(null);
 
-  const handleUpgrade = async (tierId) => {
-    if (!user || isGuest) {
-      toast.error('Please sign in with Google first to upgrade your plan.');
+  const openCustomerPortal = async (loadingKey = 'portal') => {
+    if (!user || isGuest || !auth.currentUser) return;
+    setLoadingPlan(loadingKey);
+    try {
+      const idToken = await auth.currentUser.getIdToken();
+      const response = await fetch('/api/customer-portal', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+      });
+      const data = await response.json();
+      if (!response.ok || !data.url) {
+        throw new Error(data.error || 'Could not open billing portal.');
+      }
+      window.location.href = data.url;
+    } catch (err) {
+      toast.error(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      setLoadingPlan(null);
+    }
+  };
+
+  const handlePlanAction = async (tierId) => {
+    if (!user || isGuest || !auth.currentUser) {
+      toast.error('Please sign in with Google first to manage your plan.');
+      return;
+    }
+
+    // Existing subscribers switch/downgrade/cancel via Polar Customer Portal to avoid double billing
+    if (plan !== 'free') {
+      await openCustomerPortal(tierId);
       return;
     }
 
@@ -48,14 +79,14 @@ export default function PricingPage() {
 
     setLoadingPlan(tierId);
     try {
+      const idToken = await auth.currentUser.getIdToken();
       const response = await fetch('/api/create-checkout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          productId,
-          userId: user.uid,
-          userEmail: user.email,
-        }),
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({ productId }),
       });
 
       const data = await response.json();
@@ -79,6 +110,15 @@ export default function PricingPage() {
             <ArrowLeftIcon />
             <span>Back to Dashboard</span>
           </Link>
+          {plan !== 'free' && (
+            <button
+              className="btn btn-ghost btn-sm"
+              disabled={loadingPlan === 'portal'}
+              onClick={() => openCustomerPortal('portal')}
+            >
+              {loadingPlan === 'portal' ? 'Opening...' : 'Manage Billing / Cancel'}
+            </button>
+          )}
         </div>
 
         <header className="pricing-page__header">
@@ -153,13 +193,17 @@ export default function PricingPage() {
 
                 <button
                   className={`btn ${isFeatured && !isCurrent ? 'btn-solid' : 'btn-ghost'} pricing-tier__cta`}
-                  disabled={isCurrent || !isPaid || loadingPlan === tier.id}
-                  onClick={() => handleUpgrade(tier.id)}
+                  disabled={isCurrent || (plan === 'free' && !isPaid) || loadingPlan === tier.id}
+                  onClick={() => handlePlanAction(tier.id)}
                 >
                   {isCurrent
                     ? 'Current Plan'
                     : loadingPlan === tier.id
                     ? 'Redirecting...'
+                    : plan !== 'free'
+                    ? isPaid
+                      ? `Switch to ${tier.name}`
+                      : 'Cancel Subscription'
                     : isPaid
                     ? `Upgrade to ${tier.name}`
                     : 'Included Free'}
