@@ -203,7 +203,7 @@ export default function PricingPage() {
                     : plan !== 'free'
                     ? isPaid
                       ? `Switch to ${tier.name}`
-                      : 'Cancel Subscription'
+                      : 'Downgrade to Free'
                     : isPaid
                     ? `Upgrade to ${tier.name}`
                     : 'Included Free'}
