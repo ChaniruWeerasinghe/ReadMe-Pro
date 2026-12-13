@@ -1,5 +1,6 @@
 import crypto from "crypto";
-import admin from "firebase-admin";
+import { initializeApp, getApps, cert } from "firebase-admin/app";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
 export const config = {
   api: {
@@ -7,10 +8,10 @@ export const config = {
   },
 };
 
-if (!admin.apps.length) {
+if (!getApps().length) {
   try {
-    admin.initializeApp({
-      credential: admin.credential.cert({
+    initializeApp({
+      credential: cert({
         projectId: process.env.FIREBASE_PROJECT_ID,
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
         privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
@@ -21,7 +22,7 @@ if (!admin.apps.length) {
   }
 }
 
-const db = admin.firestore();
+const db = getFirestore();
 
 async function getRawBody(req) {
   const chunks = [];
@@ -122,7 +123,7 @@ export default async function handler(req, res) {
           polarCustomerId: String(data.customer_id || ""),
           polarSubscriptionId: String(data.id || ""),
           currentPeriodEnd: data.current_period_end || null,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true }
       );
@@ -133,7 +134,7 @@ export default async function handler(req, res) {
           plan: isRevoked ? "free" : planId,
           subscriptionStatus: data.status || "canceled",
           currentPeriodEnd: data.current_period_end || null,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true }
       );
