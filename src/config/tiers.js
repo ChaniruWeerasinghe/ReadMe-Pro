@@ -22,9 +22,9 @@ export const TIERS = {
     id: "pro",
     name: "Pro",
     priceMonthly: 6,
-    maxContentLength: 250000,
-    maxNotes: Infinity,
-    maxCollections: Infinity,
+    maxContentLength: 150000,
+    maxNotes: 200,
+    maxCollections: 20,
     features: {
       customSlugs: true,
       pdfExport: true,

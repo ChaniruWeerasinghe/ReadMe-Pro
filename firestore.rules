@@ -12,7 +12,7 @@ service cloud.firestore {
 
     function maxContentLengthForPlan() {
       let plan = getUserPlan();
-      return plan == 'team' ? 500000 : (plan == 'pro' ? 250000 : 25000);
+      return plan == 'team' ? 500000 : (plan == 'pro' ? 150000 : 25000);
     }
 
     // Users: owner can read their own subscription doc, only backend (Admin SDK) can write

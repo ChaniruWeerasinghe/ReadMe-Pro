@@ -40,8 +40,8 @@ const TIER_FEATURES = {
     'Public & private link sharing',
   ],
   pro: [
-    '250,000 characters per note',
-    'Unlimited notes & collections',
+    '150,000 characters per note',
+    'Up to 200 notes & 20 collections',
     'PDF, Markdown & Text export',
     'Everything in Free included',
   ],
@@ -188,17 +188,19 @@ export default function PricingPage() {
                   </div>
                   <p className="pricing-tier__desc">{TIER_DESCRIPTIONS[tier.id]}</p>
 
-                  <div className="pricing-tier__price">
-                    <span className="pricing-tier__amount">${tier.priceMonthly}</span>
-                    <span className="pricing-tier__period">/month</span>
+                  <div className="pricing-tier__price-wrap">
+                    <div className="pricing-tier__price">
+                      <span className="pricing-tier__amount">${tier.priceMonthly}</span>
+                      <span className="pricing-tier__period">/month</span>
+                    </div>
+                    {renewalDate && (
+                      <span className="pricing-tier__renewal">
+                        {subscriptionInfo.cancelAtPeriodEnd
+                          ? `Ends ${renewalDate}`
+                          : `Renews ${renewalDate}`}
+                      </span>
+                    )}
                   </div>
-                  {renewalDate && (
-                    <p className="pricing-tier__renewal">
-                      {subscriptionInfo.cancelAtPeriodEnd
-                        ? `Auto-renewal off · Ends ${renewalDate}`
-                        : `Renews ${renewalDate}`}
-                    </p>
-                  )}
                 </div>
 
                 <ul className="pricing-tier__features">

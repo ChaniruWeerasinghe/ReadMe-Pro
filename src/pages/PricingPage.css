@@ -124,13 +124,21 @@
   min-height: 2.6em;
 }
 
+.pricing-tier__price-wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-light, var(--border));
+}
+
 .pricing-tier__price {
   display: flex;
   align-items: baseline;
   gap: 0.25rem;
-  padding-bottom: 1.25rem;
-  margin-bottom: 1.25rem;
-  border-bottom: 1px solid var(--border-light, var(--border));
 }
 
 .pricing-tier__amount {
@@ -171,8 +179,8 @@
 }
 
 .pricing-tier__renewal {
-  margin: -0.75rem 0 1rem;
-  font-size: 0.8rem;
+  margin: 0;
+  font-size: 0.78rem;
   color: var(--text-muted);
 }
 
