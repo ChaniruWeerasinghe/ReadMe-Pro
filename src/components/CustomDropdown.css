@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
   font-family: var(--font-sans);
   font-size: 0.9rem;
   color: var(--text-primary);
@@ -126,7 +126,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
   color: var(--text-secondary);
   font-size: 0.9rem;
 }
@@ -155,7 +155,12 @@
 }
 
 .custom-dropdown__item--selected:hover {
-  background: var(--accent-hover);
+  background: #2E2E30;
+  color: var(--text-inverse);
+}
+
+[data-theme="dark"] .custom-dropdown__item--selected:hover {
+  background: #FFFFFF;
   color: var(--text-inverse);
 }
 

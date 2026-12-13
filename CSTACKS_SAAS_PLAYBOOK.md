@@ -46,6 +46,10 @@ Make sure **all** of these are added in Vercel **before** testing:
 - Never render a `position: fixed` modal inside `<header>` (CSS `backdrop-filter` / `sticky` traps fixed positioning). Use a dedicated `/pricing` route.
 - Add your Vercel and custom domains to **Firebase Console -> Authentication -> Settings -> Authorized domains**.
 
+### F. Legal Pages (`/privacy` & `/terms`)
+- **Privacy Policy:** Disclose **Polar (`polar.sh`)** as Merchant of Record (payment card numbers are not stored on your servers), plus your auth/DB and hosting providers (e.g., Firebase, Vercel), and what subscription metadata is stored (`plan`, `subscriptionStatus`, `currentPeriodEnd`, customer/subscription IDs).
+- **Terms of Service:** Cover paid tiers, recurring billing, upgrading/canceling auto-renewal via the Customer Portal, automatic downgrade at period end, and what happens to existing user content after a downgrade.
+
 ---
 
 ## 3. Zero-Cost Testing Flow (No Card Charges)
@@ -61,7 +65,16 @@ Make sure **all** of these are added in Vercel **before** testing:
 
 ---
 
-## 4. Pending Tests (To Be Added After Testing)
+## 4. Verified End-to-End Tests
 
-- [ ] **Customer Portal (`Manage Billing / Cancel`):** Test opening Polar Customer Portal from `/pricing` and canceling auto-renewal.
-- [ ] **Upgrade (`Pro -> Team`) & Downgrade (`Team -> Pro`):** Test switching plans and verifying `product_id` syncs to Firestore.
+- [x] **Checkout with 100% Off (`TEST100`):** Redirected to Polar checkout, applied `TEST100` (`$0`), synced to Firestore in real time (`PRO Plan` and `TEAM Plan`).
+- [x] **Immediate Revoke (`Free` Reset):** Revoked subscription in Polar -> webhook updated Firestore to `free` in real time.
+- [x] **Customer Portal (`Manage Billing / Cancel`):** Opened Polar Customer Portal from `/pricing` via `/api/customer-portal`.
+- [x] **Downgrade (`Team -> Pro`):** Switched from Team (`$15`) to Pro (`$6`) inside Customer Portal (`$0` today, `$6` on next renewal) -> synced to Firestore in real time.
+
+## 5. Production Promo Code Best Practices (Polar)
+
+- Set **Recurring options -> Once** so a discount applies only to the first billing cycle (unless intentionally offering lifetime discounts).
+- Under **Restrictions -> Products**, restrict the code to specific products (e.g., **ReadMe Pro** only) instead of **All products** if you don't want it used across higher tiers.
+- Set **Ends at** and **Maximum redemptions** for social media / seasonal campaigns.
+- Delete or expire `TEST100` before public launch.

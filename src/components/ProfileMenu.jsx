@@ -44,6 +44,9 @@ export default function ProfileMenu({ isOpen, onClose }) {
       <div className="profile-menu__divider mobile-only"></div>
 
       <div className="profile-menu__section">
+        <Link to="/home" className="profile-menu__item" onClick={onClose}>
+          <span>Home</span>
+        </Link>
         <Link to="/pricing" className="profile-menu__item" onClick={onClose}>
           <span>{plan === 'free' ? 'Upgrade Plan' : `${plan.toUpperCase()} Plan`}</span>
         </Link>

@@ -95,7 +95,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
   user-select: none;
 }
 
@@ -129,7 +129,7 @@
   background: var(--bg-hover);
   color: var(--text-primary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 @media (min-width: 640px) {
@@ -239,7 +239,7 @@
   color: var(--text-primary);
   font-weight: 600;
   text-decoration: none;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .mobile-download-option:active {
@@ -282,11 +282,11 @@
 .breadcrumb-brand {
   color: var(--accent);
   text-decoration: none;
-  transition: opacity 0.2s;
+  transition: color var(--transition-fast);
 }
 
 .breadcrumb-brand:hover {
-  opacity: 0.8;
+  color: var(--accent-hover);
 }
 
 .breadcrumb-author {
@@ -307,7 +307,7 @@
   font-weight: 700;
   color: var(--text-primary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
   max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;

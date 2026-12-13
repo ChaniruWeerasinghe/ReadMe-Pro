@@ -23,7 +23,7 @@
   z-index: 100;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  transition: all var(--transition-smooth);
+  transition: background-color var(--transition-smooth), border-color var(--transition-smooth);
 }
 
 .app-header__left {
@@ -57,11 +57,11 @@
   color: var(--text-primary);
   user-select: none;
   text-decoration: none;
-  transition: opacity var(--transition-fast);
+  transition: color var(--transition-fast);
 }
 
 .app-logo:hover {
-  opacity: 0.8;
+  color: var(--accent-hover);
 }
 
 .app-logo__text {
@@ -97,7 +97,7 @@
   object-fit: cover;
   border: 1.5px solid var(--border);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: border-color var(--transition-fast), opacity var(--transition-fast);
 }
 
 .app-user__avatar:hover {

@@ -74,7 +74,7 @@
   border: 1px solid var(--border-light);
   border-radius: 12px;
   color: var(--text-secondary);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-normal);
   cursor: pointer;
 }
 
@@ -206,13 +206,16 @@
   color: var(--text-secondary);
   border-radius: 10px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
 }
 
 .share-modal__copy-btn:hover {
   background: var(--accent);
   color: var(--text-inverse);
-  transform: scale(1.05);
+}
+
+.share-modal__copy-btn:active {
+  transform: scale(0.95);
 }
 
 /* Advanced Toggle - Integrated Look */

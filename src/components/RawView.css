@@ -73,7 +73,7 @@
   background: var(--bg-primary);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .raw-view__btn:hover {
@@ -91,14 +91,17 @@
   color: var(--text-inverse);
   border: 1px solid var(--accent);
   box-shadow: var(--shadow-sm);
-  transition: all var(--transition-normal);
+  transition: background-color var(--transition-normal), color var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal), transform var(--transition-fast);
 }
 
-
 .raw-view__btn--edit:hover {
-  background: var(--accent-hover);
+  background: #2E2E30;
   color: var(--text-inverse);
   box-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] .raw-view__btn--edit:hover {
+  background: #FFFFFF;
 }
 
 
@@ -124,13 +127,17 @@
   color: var(--text-inverse);
   border: 1px solid var(--accent);
   box-shadow: var(--shadow-sm);
-  transition: all var(--transition-normal);
+  transition: background-color var(--transition-normal), color var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal), transform var(--transition-fast);
 }
 
 .raw-view__btn--save:hover {
-  background: var(--accent-hover);
+  background: #2E2E30;
   color: var(--text-inverse); /* Explicitly keep inverse text for contrast */
   box-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] .raw-view__btn--save:hover {
+  background: #FFFFFF;
 }
 
 

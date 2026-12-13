@@ -21,7 +21,7 @@
   border: 1.5px solid var(--border);
   border-radius: var(--radius-full);
   position: relative;
-  transition: all var(--transition-normal);
+  transition: background-color var(--transition-normal), border-color var(--transition-normal);
 }
 
 .theme-toggle:hover .theme-toggle__track {
@@ -51,7 +51,7 @@
   color: var(--text-inverse);
   opacity: 0;
   transform: scale(0.6) rotate(-30deg);
-  transition: all var(--transition-normal);
+  transition: opacity var(--transition-normal), transform var(--transition-normal), color var(--transition-normal);
 }
 
 .theme-toggle__icon--active {

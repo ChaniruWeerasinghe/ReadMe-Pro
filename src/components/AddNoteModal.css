@@ -71,7 +71,7 @@
   background: var(--bg-secondary);
   color: var(--text-muted);
   cursor: pointer;
-  transition: all var(--transition-normal);
+  transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-normal);
   z-index: 10;
 }
 
@@ -150,14 +150,13 @@
   border: 2px dashed var(--border);
   border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: all var(--transition-normal);
+  transition: border-color var(--transition-normal), background-color var(--transition-normal), box-shadow var(--transition-normal), transform var(--transition-fast);
   text-align: center;
 }
 
 .file-drop:hover {
   border-color: var(--accent);
   background: var(--accent-subtle);
-  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
 
@@ -169,12 +168,12 @@
 
 .file-drop__icon {
   color: var(--text-muted);
-  transition: transform 0.3s ease;
+  transition: transform var(--transition-normal), color var(--transition-normal);
 }
 
 .file-drop:hover .file-drop__icon {
   color: var(--accent);
-  transform: translateY(-4px);
+  transform: translateY(-2px);
 }
 
 .file-drop__text {
@@ -203,14 +202,12 @@
   letter-spacing: 0.01em;
 }
 
-.btn-solid {
-  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+.modal__actions .btn-solid {
+  box-shadow: var(--shadow-sm);
 }
 
-.btn-solid:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+.modal__actions .btn-solid:hover:not(:disabled) {
+  box-shadow: var(--shadow-md);
 }
 
 /* ── Responsive — Tablet+ ── */

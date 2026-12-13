@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   collection as fbCollection,
   addDoc,
@@ -53,7 +53,7 @@ const LockIcon = () => (
   </svg>
 );
 
-function LandingView({ onStart }) {
+function LandingView({ onStart, isAuthenticated = false }) {
   return (
     <div className="landing-view animate-fade-in">
       <div className="landing-hero animate-fade-in-up">
@@ -66,8 +66,11 @@ function LandingView({ onStart }) {
         </p>
         <div className="landing-hero__actions">
           <button className="btn btn-solid btn-lg" onClick={onStart}>
-            Get Started
+            {isAuthenticated ? 'Open Dashboard' : 'Get Started'}
           </button>
+          <Link to="/pricing" className="btn btn-outline btn-lg">
+            View Pricing
+          </Link>
         </div>
       </div>
 
@@ -87,6 +90,47 @@ function LandingView({ onStart }) {
           <h3>Privacy First</h3>
           <p>Your notes are private by default. Only shared links are public.</p>
         </div>
+        <div className="feature-card">
+          <div className="feature-card__icon"><CodeIcon /></div>
+          <h3>Collections &amp; Bulk ZIP</h3>
+          <p>Group related notes into collections and export everything in one ZIP.</p>
+        </div>
+        <div className="feature-card">
+          <div className="feature-card__icon"><LinkIcon /></div>
+          <h3>PDF &amp; Raw Exports</h3>
+          <p>Download any note cleanly as PDF, Markdown (.md), or plain text.</p>
+        </div>
+        <div className="feature-card">
+          <div className="feature-card__icon"><LockIcon /></div>
+          <h3>Access Control</h3>
+          <p>Set view-only, download, or edit permissions per shared link.</p>
+        </div>
+      </div>
+
+      <div className="landing-cta animate-fade-in-up" style={{ animationDelay: '0.15s' }}>
+        <div className="landing-cta__text">
+          <h2>Start free, scale when you need</h2>
+          <p>Free ($0) &middot; Pro ($6/mo) &middot; Team ($15/mo)</p>
+        </div>
+        <Link to="/pricing" className="btn btn-solid btn-lg">
+          Compare Plans
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export function HomePage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  return (
+    <div className="dashboard">
+      <div className="dashboard__content">
+        <LandingView
+          isAuthenticated={!!user}
+          onStart={() => navigate(user ? '/' : '/login')}
+        />
       </div>
     </div>
   );

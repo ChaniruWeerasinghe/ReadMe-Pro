@@ -60,12 +60,12 @@
   text-decoration: none;
   font-weight: 500;
   border-bottom: 1px solid var(--accent-subtle);
-  transition: all var(--transition-fast);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .md-preview a:hover {
-  border-bottom-color: var(--accent);
-  opacity: 0.8;
+  color: var(--accent-hover);
+  border-bottom-color: var(--accent-hover);
 }
 
 /* ── Lists ── */

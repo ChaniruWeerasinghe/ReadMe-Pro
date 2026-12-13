@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
-import { LogoIcon, GithubIcon, LinkedinIcon, FacebookIcon, InstagramIcon } from './Icons';
-import brandLogo from '../assets/brand-logo.png';
+import { GithubIcon, LinkedinIcon, FacebookIcon, InstagramIcon } from './Icons';
 import './Footer.css';
 
 export default function Footer() {
@@ -12,67 +11,113 @@ export default function Footer() {
         <div className="footer__top">
           <div className="footer__brand-section">
             <Link to="/" className="footer__logo">
-              <div className="footer__logo-icon">
-                <img src={brandLogo} alt="ReadMe Logo" className="footer__logo-img" />
-              </div>
+              <img src="/favicon.png" alt="ReadMe Logo" className="footer__logo-img" />
               <span className="footer__logo-text">ReadMe</span>
             </Link>
-            <p className="footer__tagline">Share structured notes and markdown beautifully.</p>
+            <p className="footer__tagline">
+              Structured markdown notes, code snippets, and collections built for fast, clean sharing.
+            </p>
+            <a href="mailto:support@cstacks.app" className="footer__contact-link">
+              support@cstacks.app
+            </a>
           </div>
 
           <div className="footer__nav-section">
             <div className="footer__nav-group">
               <h4 className="footer__nav-title">Platform</h4>
+              <Link to="/home" className="footer__nav-link">Home</Link>
               <Link to="/" className="footer__nav-link">Dashboard</Link>
+              <Link to="/pricing" className="footer__nav-link">Pricing &amp; Plans</Link>
               <Link to="/login" className="footer__nav-link">Sign In</Link>
-            </div>
-            
-            <div className="footer__nav-group">
-              <h4 className="footer__nav-title">Build Stack</h4>
-              <span className="footer__nav-link">React + Vite</span>
-              <span className="footer__nav-link">Firebase (Auth & Firestore)</span>
-              <span className="footer__nav-link">Vanilla CSS</span>
             </div>
 
             <div className="footer__nav-group">
-              <h4 className="footer__nav-title">Social</h4>
-              <div className="footer__social-link footer__github-wrapper">
-                <div className="footer__github-trigger">
-                  <GithubIcon size={18} />
-                  <span>GitHub</span>
-                </div>
-                <div className="footer__github-dropdown">
-                  <a href="https://github.com/ChaniruWeerasinghe" target="_blank" rel="noopener noreferrer" className="footer__github-dropdown-item">
-                    ChaniruWeerasinghe (New)
-                  </a>
-                  <a href="https://github.com/Chanii2024" target="_blank" rel="noopener noreferrer" className="footer__github-dropdown-item">
-                    Chanii2024 (Legacy)
-                  </a>
-                </div>
+              <h4 className="footer__nav-title">Legal &amp; Support</h4>
+              <Link to="/privacy" className="footer__nav-link">Privacy Policy</Link>
+              <Link to="/terms" className="footer__nav-link">Terms of Service</Link>
+              <a href="mailto:support@cstacks.app" className="footer__nav-link">support@cstacks.app</a>
+            </div>
+
+            <div className="footer__nav-group">
+              <h4 className="footer__nav-title">Build Stack</h4>
+              <div className="footer__stack-list">
+                <span className="footer__stack-badge">React + Vite</span>
+                <span className="footer__stack-badge">Firebase &amp; Firestore</span>
+                <span className="footer__stack-badge">Vercel + Polar</span>
+                <span className="footer__stack-badge">Cloudflare DNS</span>
               </div>
-              <a href="https://www.linkedin.com/in/chaniru-weerasinghe-36aa2a326/" target="_blank" rel="noopener noreferrer" className="footer__social-link">
-                <LinkedinIcon size={18} />
-                <span>LinkedIn</span>
-              </a>
-              <a href="https://web.facebook.com/Chanii2003/" target="_blank" rel="noopener noreferrer" className="footer__social-link">
-                <FacebookIcon size={18} />
-                <span>Facebook</span>
-              </a>
-              <a href="https://www.instagram.com/chaniruweerasinghe" target="_blank" rel="noopener noreferrer" className="footer__social-link">
-                <InstagramIcon size={18} />
-                <span>Instagram</span>
-              </a>
+            </div>
+
+            <div className="footer__nav-group">
+              <h4 className="footer__nav-title">Connect</h4>
+              <div className="footer__social-row">
+                <div className="footer__github-wrapper">
+                  <button
+                    type="button"
+                    className="footer__social-btn"
+                    aria-label="GitHub Accounts"
+                  >
+                    <GithubIcon size={18} />
+                  </button>
+                  <div className="footer__github-dropdown">
+                    <a
+                      href="https://github.com/ChaniruWeerasinghe"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="footer__github-dropdown-item"
+                    >
+                      ChaniruWeerasinghe (New)
+                    </a>
+                    <a
+                      href="https://github.com/Chanii2024"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="footer__github-dropdown-item"
+                    >
+                      Chanii2024 (Legacy)
+                    </a>
+                  </div>
+                </div>
+
+                <a
+                  href="https://www.linkedin.com/in/chaniru-weerasinghe-36aa2a326/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer__social-btn"
+                  aria-label="LinkedIn"
+                >
+                  <LinkedinIcon size={18} />
+                </a>
+
+                <a
+                  href="https://web.facebook.com/Chanii2003/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer__social-btn"
+                  aria-label="Facebook"
+                >
+                  <FacebookIcon size={18} />
+                </a>
+
+                <a
+                  href="https://www.instagram.com/chaniruweerasinghe"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer__social-btn"
+                  aria-label="Instagram"
+                >
+                  <InstagramIcon size={18} />
+                </a>
+              </div>
+              <span className="footer__location">Colombo, Sri Lanka</span>
             </div>
           </div>
         </div>
 
         <div className="footer__bottom">
-          <div className="footer__copyright-group">
-            <p className="footer__copyright">
-              &copy; {currentYear} ReadMe. Built with passion for the developer community.
-            </p>
-            <p className="footer__designer">Developed by Chaniru Weerasinghe</p>
-          </div>
+          <p className="footer__copyright">
+            &copy; {currentYear} ReadMe by C-Stacks &middot; Developed by <span className="footer__author">Chaniru Weerasinghe</span>
+          </p>
           <div className="footer__legal">
             <Link to="/privacy" className="footer__legal-link">Privacy Policy</Link>
             <Link to="/terms" className="footer__legal-link">Terms of Service</Link>

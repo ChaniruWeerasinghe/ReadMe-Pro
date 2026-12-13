@@ -131,7 +131,7 @@ export default function PricingPage() {
         <div className="pricing-page__nav">
           <Link to="/" className="btn btn-ghost btn-sm">
             <ArrowLeftIcon />
-            <span>Back to Dashboard</span>
+            <span>{user ? 'Back to Dashboard' : 'Back to Home'}</span>
           </Link>
           {plan !== 'free' && (
             <button

@@ -1,8 +1,8 @@
-import { BrowserRouter, Routes, Route, Navigate, Link, useParams } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link, useParams, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { useHeader } from './context/HeaderContext';
 import LoginPage from './pages/LoginPage';
-import DashboardPage from './pages/DashboardPage';
+import DashboardPage, { HomePage } from './pages/DashboardPage';
 import ViewerPage from './pages/ViewerPage';
 import CollectionViewerPage from './pages/CollectionViewerPage';
 import ThemeToggle from './components/ThemeToggle';
@@ -17,6 +17,16 @@ import { db } from './config/firebase';
 import brandLogo from './assets/brand-logo.png';
 import './App.css';
 
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
+
+  return null;
+}
 
 function AppHeader() {
   const { user, logout, isGuest, plan } = useAuth();
@@ -85,9 +95,6 @@ function AppHeader() {
               <Link to="/pricing" className="btn btn-solid btn-sm">
                 {plan === 'free' ? 'Upgrade' : `${plan.toUpperCase()} Plan`}
               </Link>
-              <button className="btn btn-ghost btn-sm" onClick={logout}>
-                {isGuest ? 'Exit' : 'Logout'}
-              </button>
             </div>
 
             <ProfileMenu 
@@ -175,6 +182,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <div className="app">
         <main className="app-main-content">
           <Routes>
@@ -188,6 +196,15 @@ function App() {
                 <>
                   <AppHeader />
                   <DashboardPage />
+                </>
+              }
+            />
+            <Route
+              path="/home"
+              element={
+                <>
+                  <AppHeader />
+                  <HomePage />
                 </>
               }
             />

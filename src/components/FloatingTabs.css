@@ -38,7 +38,7 @@
   height: calc(100% - 8px);
   background: var(--accent);
   border-radius: var(--radius-full);
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: left var(--transition-normal), width var(--transition-normal), transform var(--transition-normal), background-color var(--transition-normal);
   z-index: 0;
 }
 
