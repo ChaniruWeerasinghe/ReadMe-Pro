@@ -41,6 +41,7 @@ export default async function handler(req, res) {
         products: [productId],
         customer_email: userEmail,
         success_url: successUrl,
+        allow_discount_codes: true,
         metadata: {
           user_id: userId,
           plan_id: verifiedPlanId,
