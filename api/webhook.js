@@ -111,14 +111,14 @@ export default async function handler(req, res) {
 
     const activeEvents = ["subscription.created", "subscription.updated", "subscription.active"];
     const inactiveEvents = ["subscription.canceled", "subscription.revoked"];
-    const endedStatuses = ["revoked", "unpaid", "incomplete_expired"];
+    const endedStatuses = ["canceled", "revoked", "unpaid", "incomplete_expired"];
 
     if (activeEvents.includes(eventType)) {
       const isActive = data.status === "active" || data.status === "trialing";
       const isEnded = endedStatuses.includes(data.status);
       await db.collection("users").doc(userId).set(
         {
-          plan: isActive ? planId : (isEnded ? "free" : planId),
+          plan: isActive && !isEnded ? planId : "free",
           subscriptionStatus: data.status || "active",
           polarCustomerId: String(data.customer_id || ""),
           polarSubscriptionId: String(data.id || ""),
@@ -128,10 +128,10 @@ export default async function handler(req, res) {
         { merge: true }
       );
     } else if (inactiveEvents.includes(eventType)) {
-      const isRevoked = eventType === "subscription.revoked" || endedStatuses.includes(data.status);
+      const isEnded = eventType === "subscription.revoked" || endedStatuses.includes(data.status);
       await db.collection("users").doc(userId).set(
         {
-          plan: isRevoked ? "free" : planId,
+          plan: isEnded ? "free" : planId,
           subscriptionStatus: data.status || "canceled",
           currentPeriodEnd: data.current_period_end || null,
           updatedAt: FieldValue.serverTimestamp(),
