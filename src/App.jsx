@@ -8,6 +8,7 @@ import CollectionViewerPage from './pages/CollectionViewerPage';
 import ThemeToggle from './components/ThemeToggle';
 import { LogoIcon } from './components/Icons';
 import ProfileMenu from './components/ProfileMenu';
+import PricingModal from './components/PricingModal';
 import Footer from './components/Footer';
 import LegalPage from './pages/LegalPage';
 import { useState, useEffect } from 'react';
@@ -18,9 +19,10 @@ import './App.css';
 
 
 function AppHeader() {
-  const { user, logout, isGuest } = useAuth();
+  const { user, logout, isGuest, plan } = useAuth();
   const { centerContent, leftContent } = useHeader();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isPricingOpen, setIsPricingOpen] = useState(false);
 
   return (
     <header className="app-header">
@@ -81,6 +83,12 @@ function AppHeader() {
             </div>
 
             <div className="desktop-only">
+              <button
+                className="btn btn-solid btn-sm"
+                onClick={() => setIsPricingOpen(true)}
+              >
+                {plan === 'free' ? 'Upgrade' : `${plan.toUpperCase()} Plan`}
+              </button>
               <button className="btn btn-ghost btn-sm" onClick={logout}>
                 {isGuest ? 'Exit' : 'Logout'}
               </button>
@@ -89,6 +97,10 @@ function AppHeader() {
             <ProfileMenu 
               isOpen={isProfileOpen} 
               onClose={() => setIsProfileOpen(false)} 
+            />
+            <PricingModal
+              isOpen={isPricingOpen}
+              onClose={() => setIsPricingOpen(false)}
             />
           </div>
         ) : (
