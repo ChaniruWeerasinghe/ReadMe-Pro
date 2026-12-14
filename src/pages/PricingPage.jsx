@@ -335,7 +335,7 @@ export default function PricingPage() {
                 color: 'var(--text-secondary, #a1a1aa)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.35rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.45rem', marginBottom: '0.35rem' }}>
                 <strong style={{ color: 'var(--text-primary, #f4f4f5)' }}>
                   Have a promo code?
                 </strong>
@@ -368,9 +368,9 @@ export default function PricingPage() {
                       style={{
                         position: 'absolute',
                         bottom: 'calc(100% + 8px)',
-                        left: 0,
-                        width: '280px',
-                        maxWidth: '78vw',
+                        right: 0,
+                        width: '340px',
+                        maxWidth: '85vw',
                         zIndex: 1300,
                         background: 'var(--bg-elevated, var(--bg-primary, #111111))',
                         color: 'var(--text-secondary, #a1a1aa)',
@@ -386,9 +386,10 @@ export default function PricingPage() {
                         How promo codes work
                       </strong>
                       <ul style={{ margin: 0, paddingLeft: '1.1rem' }}>
-                        <li><strong>Switching plans:</strong> New codes cannot be entered here. Only an active repeating or forever discount carries over.</li>
-                        <li style={{ marginTop: '0.25rem' }}><strong>Using a new code:</strong> Cancel your current plan first, then start a new checkout and apply your code.</li>
-                        <li style={{ marginTop: '0.25rem' }}><strong>One-time codes:</strong> First-payment-only codes do not apply again when switching.</li>
+                        <li><strong>Switching plans:</strong> New promo codes cannot be entered here. Any active ongoing discount will carry over automatically.</li>
+                        <li style={{ marginTop: '0.25rem' }}><strong>Using a new code:</strong> Cancel your current plan first, then subscribe to the new plan and apply your code at checkout.</li>
+                        <li style={{ marginTop: '0.25rem' }}><strong>One-time codes:</strong> First-payment-only codes do not apply again when switching plans.</li>
+                        <li style={{ marginTop: '0.25rem' }}><strong>Code limits:</strong> Some codes are limited to specific plans or have a per-customer usage limit.</li>
                       </ul>
                     </div>
                   )}
