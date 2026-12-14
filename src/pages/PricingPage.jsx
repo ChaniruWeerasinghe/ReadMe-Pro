@@ -329,9 +329,6 @@ export default function PricingPage() {
             <div
               style={{
                 margin: '0 0 1.25rem',
-                padding: '0.75rem 0.9rem',
-                borderRadius: '10px',
-                border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
                 fontSize: '0.8rem',
                 lineHeight: 1.45,
                 color: 'var(--text-secondary, #a1a1aa)',
