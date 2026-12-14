@@ -256,6 +256,7 @@ export default function PricingPage() {
                   ))}
                 </ul>
 
+                {!(plan === 'free' && isPaid) && (
                 <button
                   className={`btn ${isUpgrade ? 'btn-solid' : 'btn-ghost'} pricing-tier__cta ${
                     !isUpgrade && !isCurrent ? 'pricing-tier__cta--outline' : ''
@@ -271,12 +272,13 @@ export default function PricingPage() {
                     ? isPaid
                       ? isUpgrade
                         ? `Upgrade to ${tier.name}`
-                        : `Switch to ${tier.name}`
+                        : `Downgrade to ${tier.name}`
                       : 'Downgrade to Free'
                     : isPaid
                     ? `Upgrade to ${tier.name}`
                     : 'Included Free'}
                 </button>
+                )}
               </section>
             );
           })}
