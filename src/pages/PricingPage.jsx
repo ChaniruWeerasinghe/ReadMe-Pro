@@ -59,6 +59,7 @@ export default function PricingPage() {
   const [loadingPlan, setLoadingPlan] = useState(null);
   const [confirmSwitchTier, setConfirmSwitchTier] = useState(null);
   const [switchDiscountNote, setSwitchDiscountNote] = useState(null);
+  const [showPromoInfo, setShowPromoInfo] = useState(false);
 
   const openCustomerPortal = async (loadingKey = 'portal') => {
     if (!user || isGuest || !auth.currentUser) return;
@@ -334,9 +335,65 @@ export default function PricingPage() {
                 color: 'var(--text-secondary, #a1a1aa)',
               }}
             >
-              <strong style={{ display: 'block', marginBottom: '0.35rem', color: 'var(--text-primary, #f4f4f5)' }}>
-                Have a promo code?
-              </strong>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.35rem' }}>
+                <strong style={{ color: 'var(--text-primary, #f4f4f5)' }}>
+                  Have a promo code?
+                </strong>
+                <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+                  <button
+                    type="button"
+                    aria-label="Promo code details"
+                    onClick={() => setShowPromoInfo((prev) => !prev)}
+                    style={{
+                      width: '18px',
+                      height: '18px',
+                      borderRadius: '999px',
+                      border: '1px solid var(--border-color, rgba(255,255,255,0.2))',
+                      background: 'transparent',
+                      color: 'var(--text-secondary, #a1a1aa)',
+                      fontSize: '0.7rem',
+                      fontWeight: 700,
+                      lineHeight: 1,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      padding: 0,
+                    }}
+                  >
+                    i
+                  </button>
+                  {showPromoInfo && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        bottom: 'calc(100% + 8px)',
+                        left: 0,
+                        width: '280px',
+                        maxWidth: '78vw',
+                        zIndex: 1300,
+                        background: 'var(--bg-elevated, var(--bg-primary, #111111))',
+                        color: 'var(--text-secondary, #a1a1aa)',
+                        border: '1px solid var(--border-color, rgba(255,255,255,0.16))',
+                        borderRadius: '12px',
+                        padding: '0.85rem 1rem',
+                        boxShadow: '0 14px 36px rgba(0, 0, 0, 0.35)',
+                        fontSize: '0.78rem',
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      <strong style={{ display: 'block', marginBottom: '0.4rem', color: 'var(--text-primary, #f4f4f5)' }}>
+                        How promo codes work
+                      </strong>
+                      <ul style={{ margin: 0, paddingLeft: '1.1rem' }}>
+                        <li><strong>Switching plans:</strong> New codes cannot be entered here. Only an active repeating or forever discount carries over.</li>
+                        <li style={{ marginTop: '0.25rem' }}><strong>Using a new code:</strong> Cancel your current plan first, then start a new checkout and apply your code.</li>
+                        <li style={{ marginTop: '0.25rem' }}><strong>One-time codes:</strong> First-payment-only codes do not apply again when switching.</li>
+                      </ul>
+                    </div>
+                  )}
+                </span>
+              </div>
               <ul style={{ margin: 0, paddingLeft: '1.1rem' }}>
                 <li>Promo codes can only be applied at a new checkout.</li>
                 <li style={{ marginTop: '0.25rem' }}>
