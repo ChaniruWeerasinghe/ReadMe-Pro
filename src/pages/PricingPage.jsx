@@ -58,6 +58,7 @@ export default function PricingPage() {
   const toast = useToast();
   const [loadingPlan, setLoadingPlan] = useState(null);
   const [confirmSwitchTier, setConfirmSwitchTier] = useState(null);
+  const [switchDiscountNote, setSwitchDiscountNote] = useState(null);
 
   const openCustomerPortal = async (loadingKey = 'portal') => {
     if (!user || isGuest || !auth.currentUser) return;
@@ -119,7 +120,20 @@ export default function PricingPage() {
         await openCustomerPortal(tierId);
         return;
       }
+      setSwitchDiscountNote(null);
       setConfirmSwitchTier(tierId);
+      try {
+        const idToken = await auth.currentUser.getIdToken();
+        const res = await fetch(`/api/switch-plan?planId=${encodeURIComponent(tierId)}`, {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setSwitchDiscountNote(data?.discountNote || null);
+        }
+      } catch {
+        // Keep modal open even if discount check fails
+      }
       return;
     }
 
@@ -304,10 +318,14 @@ export default function PricingPage() {
             </p>
             <p style={{ margin: '0 0 1.25rem', fontSize: '0.875rem', lineHeight: 1.5, color: 'var(--text-secondary, #a1a1aa)' }}>
               {confirmSwitchTier === 'team'
-                ? 'Polar will prorate and charge only the difference for the rest of this billing cycle.'
-                : 'Polar will credit your unused days toward your next billing cycle.'}
-              {' '}Any active repeating/forever discount on your subscription will apply automatically.
+                ? 'You will only pay the price difference for the days left in this month.'
+                : 'Your unused days on the current plan will be credited toward your next bill.'}
             </p>
+            {switchDiscountNote && (
+              <p style={{ margin: '0 0 1.25rem', fontSize: '0.875rem', lineHeight: 1.5, fontWeight: 500, color: 'var(--text-primary, #f4f4f5)' }}>
+                {switchDiscountNote}
+              </p>
+            )}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
               <button
                 type="button"

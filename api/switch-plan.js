@@ -38,8 +38,8 @@ const PRODUCT_IDS = {
 };
 
 export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+  if (req.method !== "POST" && req.method !== "GET") {
+    res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
 
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
     const decoded = await verifyFirebaseIdToken(idToken);
     if (!decoded?.uid) return res.status(401).json({ error: "Invalid token" });
 
-    const { planId } = req.body || {};
+    const planId = req.method === "GET" ? req.query?.planId : req.body?.planId;
     const targetProductId = PRODUCT_IDS[planId];
     if (!targetProductId) return res.status(400).json({ error: "Invalid target plan" });
 
@@ -62,6 +62,39 @@ export default async function handler(req, res) {
     const userSnap = await db.collection("users").doc(decoded.uid).get();
     const subscriptionId = userSnap.data()?.polarSubscriptionId;
     if (!subscriptionId) return res.status(400).json({ error: "No active subscription found" });
+
+    if (req.method === "GET") {
+      const subRes = await fetch(`https://api.polar.sh/v1/subscriptions/${subscriptionId}`, {
+        headers: { Authorization: `Bearer ${polarToken}` },
+      });
+      if (!subRes.ok) return res.status(200).json({ discountNote: null });
+      const sub = await subRes.json();
+      const d = sub?.discount;
+      if (!d) return res.status(200).json({ discountNote: null });
+
+      const label =
+        d.type === "percentage"
+          ? `${(d.basis_points || 0) / 100}% off`
+          : `$${((d.amount || 0) / 100).toFixed(2)} off`;
+
+      let discountNote = null;
+      if (d.duration === "once") {
+        discountNote = `Your ${label} promo code was for your first payment only, so normal pricing applies when you switch.`;
+      } else {
+        const products = d.products || [];
+        const appliesToTarget = products.length === 0 || products.some((p) => p.id === targetProductId);
+        if (appliesToTarget) {
+          discountNote =
+            d.type === "percentage" && d.basis_points === 10000
+              ? `Your ${label} discount also covers this plan, so you won't be charged today.`
+              : `Your ${label} discount also applies to this plan.`;
+        } else {
+          discountNote = `Your ${label} discount only works on your current plan, so normal pricing applies when you switch.`;
+        }
+      }
+
+      return res.status(200).json({ discountNote });
+    }
 
     const polarRes = await fetch(`https://api.polar.sh/v1/subscriptions/${subscriptionId}`, {
       method: "PATCH",
