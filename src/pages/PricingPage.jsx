@@ -300,7 +300,7 @@ export default function PricingPage() {
           <div
             style={{
               width: '100%',
-              maxWidth: '420px',
+              maxWidth: '480px',
               background: 'var(--bg-elevated, var(--bg-primary, #111111))',
               color: 'var(--text-primary, #f4f4f5)',
               border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
@@ -326,6 +326,27 @@ export default function PricingPage() {
                 {switchDiscountNote}
               </p>
             )}
+            <div
+              style={{
+                margin: '0 0 1.25rem',
+                padding: '0.75rem 0.9rem',
+                borderRadius: '10px',
+                border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
+                fontSize: '0.8rem',
+                lineHeight: 1.45,
+                color: 'var(--text-secondary, #a1a1aa)',
+              }}
+            >
+              <strong style={{ display: 'block', marginBottom: '0.35rem', color: 'var(--text-primary, #f4f4f5)' }}>
+                Have a promo code?
+              </strong>
+              <ul style={{ margin: 0, paddingLeft: '1.1rem' }}>
+                <li>Promo codes can only be applied at a new checkout.</li>
+                <li style={{ marginTop: '0.25rem' }}>
+                  Cancel your current plan in <strong>Downgrade to Free</strong> (now or at period end), then subscribe to the new plan with your code.
+                </li>
+              </ul>
+            </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
               <button
                 type="button"

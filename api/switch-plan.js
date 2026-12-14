@@ -70,7 +70,15 @@ export default async function handler(req, res) {
       if (!subRes.ok) return res.status(200).json({ discountNote: null });
       const sub = await subRes.json();
       const d = sub?.discount;
-      if (!d) return res.status(200).json({ discountNote: null });
+      if (!d) {
+        const lastDiscount = userSnap.data()?.lastDiscount;
+        if (lastDiscount?.duration === "once" && lastDiscount?.label) {
+          return res.status(200).json({
+            discountNote: `Your ${lastDiscount.label} promo code was for your first payment only, so normal pricing applies when you switch.`,
+          });
+        }
+        return res.status(200).json({ discountNote: null });
+      }
 
       const label =
         d.type === "percentage"
