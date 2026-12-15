@@ -368,6 +368,7 @@ export default function ViewerPage() {
               )}
 
               {/* Mobile "More" Actions */}
+              {(isOwner || canDownload || note.allowDownload !== false) && (
               <div className="viewer-actions__more-wrapper mobile-only">
                 <button 
                   className="viewer-actions__more-trigger"
@@ -433,6 +434,7 @@ export default function ViewerPage() {
                   </>
                 )}
               </div>
+              )}
             </div>
           </div>
         )}

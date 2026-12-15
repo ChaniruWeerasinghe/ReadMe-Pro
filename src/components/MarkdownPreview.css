@@ -124,14 +124,16 @@
 
 /* ── Table ── */
 .md-preview table {
+  display: block;
   width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-collapse: separate;
   border-spacing: 0;
   margin: 24px 0;
   font-size: 0.9rem;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
-  overflow: hidden;
 }
 
 .md-preview th,
@@ -155,6 +157,11 @@
   font-weight: 700;
   background: var(--bg-secondary);
   color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.md-preview td {
+  min-width: 110px;
 }
 
 /* ── Horizontal Rule ── */
