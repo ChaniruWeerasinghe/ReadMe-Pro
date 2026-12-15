@@ -116,29 +116,31 @@
 
 /* Unified Section Styling */
 .share-modal__section {
-  padding: 24px;
-  background: var(--bg-secondary);
-  border-radius: 20px;
-  border: 1px solid var(--border-light);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  margin-bottom: 16px; /* Added margin for block spacing */
+  padding: 16px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-light);
+  border-radius: 0;
+  margin-bottom: 0;
 }
 
 .share-modal__section--active {
-  background: var(--bg-primary);
-  border-color: var(--accent-subtle);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  background: transparent;
+  border-color: var(--border-light);
+  box-shadow: none;
 }
 
 [data-theme="dark"] .share-modal__section--active {
-  background: rgba(255,255,255,0.02);
-  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  background: transparent;
+  box-shadow: none;
 }
 
 .share-modal__config-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  text-align: left;
 }
 
 .share-modal__config-info {
@@ -224,44 +226,41 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 18px 24px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-light);
-  border-radius: 20px;
+  padding: 18px 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
   color: var(--text-primary);
   font-weight: 700;
   font-size: 1rem;
+  text-align: left;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  margin-bottom: 2px;
+  transition: color var(--transition-fast);
+  margin-bottom: 0;
 }
 
 .share-modal__advanced-toggle:hover {
-  background: var(--bg-hover);
-  border-color: var(--border);
+  background: transparent;
+  color: var(--accent-hover);
 }
 
 .share-modal__advanced-toggle.active {
-  background: var(--bg-primary);
+  background: transparent;
   border-bottom: none;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
 }
 
 .share-modal__advanced-outer {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-light);
-  border-top: none;
-  border-bottom-left-radius: 20px;
-  border-bottom-right-radius: 20px;
-  margin-bottom: 16px; /* Added margin for block spacing */
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  margin-bottom: 8px;
 }
 
 .share-modal__advanced-inner {
-  padding: 20px 24px 24px 24px;
+  padding: 4px 0 12px 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .share-modal__label {
@@ -281,23 +280,27 @@
 
 /* Access Card Refinement */
 .share-access-card {
-  background: var(--bg-primary);
-  border: 1px solid var(--border-light);
-  border-radius: 16px;
-  padding: 16px 20px;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-light);
+  border-radius: 0;
+  padding: 14px 0;
   position: relative;
 }
 
+.share-access-card:last-child {
+  border-bottom: none;
+}
+
 .share-access-card--active {
-  border-color: var(--accent-subtle);
-  background: var(--bg-primary);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+  border-color: var(--border-light);
+  background: transparent;
+  box-shadow: none;
 }
 
 [data-theme="dark"] .share-access-card--active {
-  background: rgba(255,255,255,0.015);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  background: transparent;
+  box-shadow: none;
 }
 
 .share-access-card__main {
@@ -305,6 +308,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  text-align: left;
 }
 
 .share-access-card__info {
